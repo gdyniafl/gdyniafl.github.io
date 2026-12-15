@@ -3,8 +3,8 @@
 ## Wdrożenie (kolejność ma znaczenie)
 1. **Kopia zapasowa** obecnej strony z serwera.
 2. Wgraj wszystkie pliki z tej paczki do katalogu głównego (podmień `*.html` i zawartość `assets/gfl/`).
-3. **Czcionka:** pobierz `BebasNeue-Regular.woff2` (Google Fonts → Bebas Neue → Download, albo google-webfonts-helper)
-   i wrzuć do `assets/fonts/BebasNeue-Regular.woff2`. Bez tego nagłówki wyświetlą się zastępczą czcionką.
+3. **Czcionka:** wrzuć `BebasNeue-Regular.ttf` (Google Fonts → Bebas Neue → Download) do `assets/fonts/`.
+   Nazwa pliku musi być dokładnie taka. Bez niego nagłówki wyświetlą się zastępczą czcionką.
 4. Sprawdź stronę, a potem usuń stare, nieużywane pliki:
    `assets/bootstrap/`, `assets/gfl/gfl.js`, `assets/gfl/start.js`.
 

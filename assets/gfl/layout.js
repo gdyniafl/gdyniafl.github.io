@@ -14,8 +14,8 @@ export const NAV = [
             { href: 'elite.html', label: 'Elite League' },
             { href: 'challenge.html', label: 'Challenge League' },
             { href: 'aspire.html', label: 'Aspire League' },
-            { href: 'historia.html', label: 'Historia ligi' }
-            { href: 'zawodnik.html', label: 'Zawodnicy' },
+            { href: 'historia.html', label: 'Historia ligi' },
+            { href: 'zawodnik.html', label: 'Zawodnicy' }
         ]
     },
     { href: 'boiska.html', label: 'Terminarz boisk' },

@@ -1,5 +1,6 @@
 /* =====================================================================
    GFL – KONFIGURACJA CAŁEJ STRONY (jedyne miejsce do edycji co sezon)
+   Moduł ES – importowany przez core.js. Edytujesz tylko wartości poniżej.
    ===================================================================== */
 
 /* Pomocnik: buduje link CSV do konkretnej zakładki opublikowanego arkusza */
@@ -13,7 +14,7 @@ const DOC_CHALLENGE = '2PACX-1vTA1VRwb5jvsdnc11hxIvTd1rrKLcEhdtjtWTleu7zGUNjFvwt
 const DOC_ASPIRE    = '2PACX-1vTXSEavxHPPZc6MvTMg2VIyMyIRMH8UIP2ABPkstooK253hHbW2r8JgK1O-YNHCKFW8_soBcofdVKrf';
 const DOC_STATY     = '2PACX-1vSbwIWnrDjc6J9nmHW8vGhMuZqSSr1X0wKPZfQ9UgZ77AM-SU0MW41ajTeEU0_uq9iX1Meg3i3s5Wrb';
 
-const GFL_CONFIG = {
+export const GFL_CONFIG = {
 
     /* Data startu bieżącego sezonu (RRRR-MM-DD).
        Do tej daty strona pokazuje komunikat o przerwie, a jako "bieżący"

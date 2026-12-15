@@ -1,191 +1,189 @@
-/* Strona DRUŻYNY: profile z wyborem sezonu + historia drużyny ze wszystkich sezonów */
-(() => {
-    const esc = GFL.esc;
-    document.head.insertAdjacentHTML('beforeend',
-        '<style>.team-btn.team-withdrawn{text-decoration:line-through;opacity:.45;filter:grayscale(1);}</style>');
-    const season = GFL.selectedSeason();
-    const data = {};          // data[league][TEAM] = statystyki wybranego sezonu
-    let historyCache = null;
+/* =====================================================================
+   GFL – strona DRUŻYNY: kafelki drużyn w zakładkach lig, profil w oknie
+   (statystyki wybranego sezonu + historia ze wszystkich sezonów)
+   ===================================================================== */
+import * as GFL from './core.js';
+import { $, icon, initTabs, openDialog, transition } from './ui.js';
 
-    GFL.renderSeasonSwitch(document.getElementById('season-switch'), season);
-    const sub = document.getElementById('season-subtitle');
-    if (sub) sub.textContent = season.label + ' • KLIKNIJ, ABY ZOBACZYĆ STATYSTYKI';
+const { esc, LEAGUE_NAMES: LN } = GFL;
+const season = GFL.selectedSeason();
+const data = {};            // data[league][TEAM] = statystyki wybranego sezonu
+let historyCache = null;
 
-    function parseScorers(raw) {
-        if (!raw || raw === 'Brak bramek') return [];
-        return raw.split(/,\s*/).map(s => s.match(/(.+)\((\d+)\)/)).filter(Boolean)
-            .map(m => ({ name: m[1].trim(), goals: parseInt(m[2]) }));
+GFL.renderSeasonSwitch($('#season-switch'), season);
+$('#season-subtitle').textContent = season.label + ' • kliknij, aby zobaczyć statystyki';
+
+function parseScorers(raw) {
+    if (!raw || raw === 'Brak bramek') return [];
+    return raw.split(/,\s*/).map(s => s.match(/(.+)\((\d+)\)/)).filter(Boolean)
+        .map(m => ({ name: m[1].trim(), goals: parseInt(m[2]) }));
+}
+
+/* Tabela -> {NAZWA: stat}; najpierw oficjalna tabela, awaryjnie liczona z meczów */
+async function seasonLeagueStats(s, league) {
+    const table = {}; let calc = {};
+    try { GFL.tableStats(await GFL.load(s, league, 'tabela')).forEach(t => table[t.name] = t); } catch { }
+    if (!s.static) { try { calc = GFL.teamStatsFromMatches(await GFL.load(s, league, 'mecze')); } catch { } }
+    return { table, calc };
+}
+
+async function loadLeague(league) {
+    const box = $(`#teams-${league}`);
+    data[league] = {};
+    const { table, calc } = await seasonLeagueStats(season, league);
+
+    // lista drużyn: z zakładki STATYSTYKI_DRUZYN, a gdy jej brak (sezony 0 i I) – z tabeli
+    let teamRows = [];
+    if (!season.static) {
+        try { teamRows = (await GFL.load(season, league, 'druzyny')).slice(1).filter(c => c.length >= 5 && c[0]); } catch (e) { console.warn(e); }
     }
+    const basic = !teamRows.length;
+    if (basic) teamRows = Object.values(table).map(t => [t.name]);
 
-    /* Tabela -> {NAZWA: stat}; najpierw oficjalna tabela, awaryjnie liczona z meczów */
-    async function seasonLeagueStats(s, league) {
-        let table = {}, calc = {};
-        try { GFL.tableStats(await GFL.load(s, league, 'tabela')).forEach(t => table[t.name] = t); } catch (e) { }
-        if (!s.static) { try { calc = GFL.teamStatsFromMatches(await GFL.load(s, league, 'mecze')); } catch (e) { } }
-        return { table, calc };
+    box.innerHTML = teamRows.map(c => {
+        const name = c[0], key = GFL.norm(name);
+        const t = table[key] ?? calc[key] ?? {};
+        const scorers = parseScorers(c[3]);
+        const matches = t.m ?? (parseInt(c[1]) || 0);
+        const gz = t.m !== undefined ? t.gz : scorers.reduce((a, s) => a + s.goals, 0);
+        const bil = t.bil ?? (t.gs !== undefined && gz !== null ? gz - t.gs : undefined);
+        let forma = (c[4] ?? '').split(',').map(s => s.trim()).filter(f => ['Z', 'R', 'P'].includes(f));
+        if (!forma.length && calc[key]) forma = calc[key].forma.slice(-5);
+        data[league][name] = {
+            basic, withdrawn: !!t.withdrawn, pos: t.pos, matches, gz, gs: t.gs, bil, w: t.w, r: t.r, p: t.p, pkt: t.pkt,
+            cleanSheets: parseInt(c[2]) || calc[key]?.cs || 0,
+            avg: (matches && gz !== null) ? (gz / matches).toFixed(2) : '–',
+            scorers, forma
+        };
+        return `<button type="button" class="team-tile${t.withdrawn ? ' is-withdrawn' : ''}"
+                    data-league="${league}" data-team="${esc(name)}"${t.withdrawn ? ' title="Wycofana w trakcie sezonu"' : ''}>
+                    <img class="crest" src="${esc(GFL.logo(name))}" alt="" loading="lazy">
+                    <span>${esc(name)}</span>
+                </button>`;
+    }).join('') || '<p class="empty">Brak danych dla tej ligi w wybranym sezonie.</p>';
+}
+
+const stat = (label, val, cls = '') =>
+    `<div class="stat"><span class="eyebrow">${label}</span><span class="value ${cls}">${val}</span></div>`;
+
+function seasonView(d) {
+    if (d.withdrawn) {
+        return `<div class="empty"><h3 class="is-red">Wycofana w trakcie sezonu</h3>
+            <p class="mt-1">Drużyna zrezygnowała z rozgrywek, a jej mecze zostały anulowane.</p></div>`;
     }
+    const hasMatches = d.gs !== undefined;
+    const onlyBil = d.gz === null;
+    const bilBox = () => stat('Bilans bramek', (d.bil > 0 ? '+' : '') + d.bil, d.bil >= 0 ? 'is-green' : 'is-red');
+    const tiles = [
+        stat('Rozegrane', d.matches),
+        onlyBil ? bilBox() : stat('Bramki zdobyte', d.gz, 'is-blue'),
+        onlyBil ? stat('Punkty', d.pkt, 'is-gold') : (hasMatches ? stat('Bramki stracone', d.gs, 'is-red') : stat('Gole / mecz', d.avg)),
+        d.basic ? stat('Miejsce', d.pos ?? '–', 'is-gold') : stat('Czyste konta', d.cleanSheets)
+    ];
+    if (hasMatches && !onlyBil) tiles.push(stat('Bilans W-R-P', `${d.w}-${d.r}-${d.p}`), bilBox(), stat('Gole / mecz', d.avg), stat('Punkty', d.pkt, 'is-gold'));
+    else if (onlyBil) tiles.push(stat('Bilans W-R-P', `${d.w}-${d.r}-${d.p}`));
 
-    /* Kontener ligi; dla Aggressive (tylko sezon 0) tworzony jako kopia sekcji Aspire */
-    function leagueBox(league) {
-        let el = document.getElementById(league + '-data');
-        if (el) return el;
-        const asp = document.getElementById('aspire-data');
-        if (!asp) return null;
-        let block = asp;   // najwyższy element zawierający tylko sekcję Aspire
-        while (block.parentElement && !block.parentElement.querySelector('#elite-data')) block = block.parentElement;
-        const clone = block.cloneNode(true);
-        clone.querySelectorAll('[id]').forEach(n => n.id = n.id.replace('aspire', league));
-        if (clone.id) clone.id = clone.id.replace('aspire', league);
-        const w = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT);
-        while (w.nextNode()) w.currentNode.nodeValue = w.currentNode.nodeValue
-            .replace(/ASPIRE/g, GFL.LEAGUE_NAMES[league]).replace(/Aspire/g, 'Aggressive');
-        block.after(clone);
-        return document.getElementById(league + '-data');
-    }
+    let h = `<div class="grid" style="--min:140px">${tiles.join('')}</div>`;
+    if (d.basic) return h + '<p class="note">Sezon archiwalny – dostępne są tylko statystyki z tabeli końcowej (bez strzelców i formy).</p>';
 
-    async function loadLeague(league) {
-        const box = leagueBox(league);
-        if (!box) return;
-        data[league] = {};
-        const { table, calc } = await seasonLeagueStats(season, league);
+    h += `<div class="card mt-2 cluster" style="justify-content:space-between;padding:14px 18px">
+            <span class="eyebrow">Forma (ostatnie 5 meczów)</span>
+            <div class="form">${d.forma.length
+                ? d.forma.map(f => `<span class="form-badge f-${f}" title="${{ Z: 'Zwycięstwo', R: 'Remis', P: 'Porażka' }[f]}">${f}</span>`).join('')
+                : '<span class="muted">Brak danych</span>'}</div>
+          </div>
+          <h3 class="card-title mt-3">Strzelcy zespołu</h3>`;
+    h += d.scorers.length
+        ? `<table class="data-table mt-1"><tbody>${d.scorers.map((s, i) =>
+            `<tr><td class="pos">${i + 1}</td><td class="l">${esc(s.name)}</td><td class="is-blue" style="text-align:right">${s.goals} ${icon('ball')}</td></tr>`).join('')}</tbody></table>`
+        : '<p class="muted mt-1">Brak zarejestrowanych strzelców.</p>';
+    return h;
+}
 
-        // lista drużyn: z zakładki STATYSTYKI_DRUZYN, a gdy jej brak (sezony 0 i I) – z tabeli
-        let teamRows = [];
-        if (!season.static) {
-            try { teamRows = (await GFL.load(season, league, 'druzyny')).slice(1).filter(c => c.length >= 5 && c[0]); } catch (e) { console.warn(e); }
+/* Dane wszystkich lig ze wszystkich sezonów */
+async function loadHistory() {
+    if (historyCache) return historyCache;
+    const jobs = [];
+    for (const s of GFL.seasons()) for (const lg of await GFL.leaguesFor(s)) jobs.push((async () => {
+        const { table, calc } = await seasonLeagueStats(s, lg);
+        let list = Object.values(table);
+        if (!list.length) {
+            list = Object.values(calc).sort((a, b) => b.pkt - a.pkt || (b.gz - b.gs) - (a.gz - a.gs) || b.gz - a.gz)
+                .map((t, i) => ({ ...t, pos: i + 1 }));
         }
-        const basic = !teamRows.length;
-        if (basic) teamRows = Object.values(table).map(t => [t.name]);
+        return list.map(t => ({ season: s.label, league: LN[lg], ...t, bil: t.bil ?? t.gz - t.gs }));
+    })());
+    return (historyCache = (await Promise.all(jobs)).flat());
+}
 
-        let html = '';
-        teamRows.forEach(c => {
-            const name = c[0];
-            const key = GFL.norm(name);
-            const t = table[key] || calc[key] || {};
-            const scorers = parseScorers(c[3]);
-            const matches = t.m ?? (parseInt(c[1]) || 0);
-            const gz = t.m !== undefined ? t.gz : scorers.reduce((a, s) => a + s.goals, 0);
-            const bil = t.bil !== undefined ? t.bil : (t.gs !== undefined && gz !== null ? gz - t.gs : undefined);
-            let forma = (c[4] || '').split(',').map(s => s.trim()).filter(f => ['Z', 'R', 'P'].includes(f));
-            if (!forma.length && calc[key]) forma = calc[key].forma.slice(-5);
-            data[league][name] = {
-                basic, withdrawn: !!t.withdrawn, pos: t.pos, matches, gz, gs: t.gs, bil, w: t.w, r: t.r, p: t.p, pkt: t.pkt,
-                cleanSheets: parseInt(c[2]) || (calc[key] || {}).cs || 0,
-                avg: (matches && gz !== null) ? (gz / matches).toFixed(2) : '–',
-                scorers, forma
-            };
-            html += `<button type="button" class="team-btn${t.withdrawn ? ' team-withdrawn' : ''}" title="${t.withdrawn ? 'Wycofana w trakcie sezonu' : ''}" style="background-image:url('${esc(GFL.logo(name))}')" data-league="${league}" data-team="${esc(name)}">${esc(name)}</button>`;
-        });
-        box.innerHTML = html || '<div class="text-center w-100 p-4" style="color:#666;">Brak danych dla tej ligi w wybranym sezonie.</div>';
-    }
+async function historyView(team) {
+    const rows = (await loadHistory()).filter(r => r.name === GFL.norm(team) && (r.m > 0 || r.withdrawn));
+    if (!rows.length) return '<p class="empty">Brak danych historycznych dla tej drużyny.</p>';
+    const partial = rows.some(r => r.gz === null);
+    const sum = rows.reduce((a, r) => {
+        ['m', 'w', 'r', 'p', 'pkt', 'bil'].forEach(k => a[k] += r[k]);
+        if (r.gz !== null) { a.gz += r.gz; a.gs += r.gs; }
+        return a;
+    }, { m: 0, w: 0, r: 0, p: 0, gz: 0, gs: 0, pkt: 0, bil: 0 });
+    const sign = v => (v > 0 ? '+' : '') + v;
+    const goals = r => r.gz === null ? 'bil. ' + sign(r.bil) : `${r.gz}:${r.gs}`;
+    const tr = (r, g = goals(r)) => r.withdrawn
+        ? `<tr class="withdrawn"><td>${esc(r.season)}</td><td>${esc(r.league)}</td><td colspan="5" class="is-red">WYCOFANA W TRAKCIE SEZONU</td></tr>`
+        : `<tr><td>${esc(r.season)}</td><td>${esc(r.league)}</td><td>${r.pos ?? '–'}</td><td>${r.m}</td><td>${r.w}-${r.r}-${r.p}</td><td>${g}</td><td class="pts">${r.pkt}</td></tr>`;
+    return `<div class="table-card"><div class="table-scroll"><table class="data-table">
+        <thead><tr><th>Sezon</th><th>Liga</th><th>Miejsce</th><th>M</th><th>W-R-P</th><th>Bramki</th><th>Pkt</th></tr></thead>
+        <tbody>${rows.map(r => tr(r)).join('')}</tbody>
+        <tfoot>${tr({ season: 'ŁĄCZNIE', league: rows.length + ' sez.', pos: '–', ...sum }, partial ? 'bil. ' + sign(sum.bil) : `${sum.gz}:${sum.gs}`)}</tfoot>
+    </table></div></div>
+    ${partial ? '<p class="note">Aggressive League (sezon 0): zachował się tylko bilans bramek, dlatego łącznie podany jest bilans.</p>' : ''}`;
+}
 
-    const box = (label, val, color) =>
-        `<div class="col-6 col-md-3"><div class="stat-box-profile"><div class="stat-label-profile">${label}</div><div class="stat-value-profile"${color ? ` style="color:${color}"` : ''}>${val}</div></div></div>`;
-
-    function seasonView(d) {
-        if (d.withdrawn) {
-            return '<div class="text-center p-4"><div style="font-family:\'Bebas Neue\';font-size:1.6rem;color:#ff6b6b;">WYCOFANA W TRAKCIE SEZONU</div>' +
-                '<p style="color:#888;margin-top:10px;">Drużyna zrezygnowała z rozgrywek, a jej mecze zostały anulowane.</p></div>';
+/* ---------- PROFIL DRUŻYNY (okno) ---------- */
+function openTeam(league, team) {
+    const d = data[league]?.[team];
+    if (!d) return;
+    $('#team-name').textContent = team;
+    $('#team-crest').src = GFL.logo(team);
+    $('#team-tabs').innerHTML = `
+        <button type="button" role="tab" id="tt-season" aria-controls="team-view" aria-selected="true" tabindex="0">${esc(season.label)}</button>
+        <button type="button" role="tab" id="tt-history" aria-controls="team-view" aria-selected="false" tabindex="-1">Historia</button>`;
+    const view = $('#team-view');
+    view.innerHTML = seasonView(d);
+    initTabs($('#team-tabs'), {
+        onChange: async tab => {
+            view.hidden = false;
+            if (tab.id === 'tt-season') { view.innerHTML = seasonView(d); return; }
+            view.innerHTML = '<p class="loading">Ładowanie historii</p>';
+            const html = await historyView(team);
+            transition(() => { view.innerHTML = html; });
         }
-        const hasMatches = d.gs !== undefined;
-        const onlyBil = d.gz === null;       // znany tylko bilans bramek
-        const bil = d.bil;
-        const bilBox = () => box('Bilans bramek', (bil > 0 ? '+' : '') + bil, bil >= 0 ? '#28a745' : '#dc3545');
-        let h = `<div class="row g-3 mb-2">
-            ${box('Rozegrane', d.matches)}
-            ${onlyBil ? bilBox() : box('Bramki zdobyte', d.gz, '#44b1ff')}
-            ${onlyBil ? box('Punkty', d.pkt, '#ffc107') : (hasMatches ? box('Bramki stracone', d.gs, '#ff6b6b') : box('Gole / mecz', d.avg))}
-            ${d.basic ? box('Miejsce', d.pos ?? '–', '#ffc107') : box('Czyste konta', d.cleanSheets)}
-        </div>`;
-        if (hasMatches && !onlyBil) {
-            h += `<div class="row g-3 mb-2">
-                ${box('Bilans W-R-P', `${d.w}-${d.r}-${d.p}`)}
-                ${bilBox()}
-                ${box('Gole / mecz', d.avg)}
-                ${box('Punkty', d.pkt, '#ffc107')}
-            </div>`;
-        } else if (onlyBil) {
-            h += `<div class="row g-3 mb-2">${box('Bilans W-R-P', `${d.w}-${d.r}-${d.p}`)}</div>`;
-        }
-        if (d.basic) {
-            return h + '<p style="color:#555;font-size:.8rem;margin-top:15px;">Sezon archiwalny – dostępne są tylko statystyki z tabeli końcowej (bez strzelców i formy).</p>';
-        }
-        const forma = d.forma.length
-            ? d.forma.map(f => `<span class="form-badge f-${f}">${f}</span>`).join('')
-            : '<span style="color:#666;font-size:.85rem;">Brak danych</span>';
-        h += `<div class="form-section"><p class="form-label">FORMA (OSTATNIE 5 MECZÓW):</p><div class="form-container">${forma}</div></div>
-              <h6 class="scorers-title">OFICJALNI STRZELCY ZESPOŁU</h6>`;
-        h += d.scorers.length
-            ? `<table class="scorers-table"><tbody>${d.scorers.map((s, i) =>
-                `<tr><td class="s-num">${i + 1}.</td><td class="s-name">${esc(s.name)}</td><td class="s-goals">${s.goals} ⚽</td></tr>`).join('')}</tbody></table>`
-            : '<div class="text-muted mt-3" style="font-size:.9rem;">Brak zarejestrowanych strzelców.</div>';
-        return h;
-    }
-
-    /* Dane wszystkich lig ze wszystkich sezonów */
-    async function loadHistory() {
-        if (historyCache) return historyCache;
-        const jobs = [];
-        for (const s of GFL.seasons()) (await GFL.leaguesFor(s)).forEach(lg => jobs.push((async () => {
-            const { table, calc } = await seasonLeagueStats(s, lg);
-            let list = Object.values(table);
-            if (!list.length) {
-                list = Object.values(calc).sort((a, b) => b.pkt - a.pkt || (b.gz - b.gs) - (a.gz - a.gs) || b.gz - a.gz)
-                    .map((t, i) => ({ ...t, pos: i + 1 }));
-            }
-            return list.map(t => ({ season: s.label, league: GFL.LEAGUE_NAMES[lg], ...t,
-                bil: t.bil !== undefined ? t.bil : t.gz - t.gs }));
-        })()));
-        return (historyCache = (await Promise.all(jobs)).flat());
-    }
-
-    async function historyView(team) {
-        const rows = (await loadHistory()).filter(r => r.name === GFL.norm(team) && (r.m > 0 || r.withdrawn));
-        if (!rows.length) return '<p style="color:#666;">Brak danych historycznych dla tej drużyny.</p>';
-        const partial = rows.some(r => r.gz === null);
-        const sum = rows.reduce((a, r) => {
-            ['m', 'w', 'r', 'p', 'pkt', 'bil'].forEach(k => a[k] += r[k]);
-            if (r.gz !== null) { a.gz += r.gz; a.gs += r.gs; }
-            return a;
-        }, { m: 0, w: 0, r: 0, p: 0, gz: 0, gs: 0, pkt: 0, bil: 0 });
-        const sign = v => (v > 0 ? '+' : '') + v;
-        const goals = r => r.gz === null ? 'bil. ' + sign(r.bil) : `${r.gz}:${r.gs}`;
-        const tr = (r, cls = '', g = goals(r)) => r.withdrawn
-            ? `<tr style="opacity:.55;"><td>${esc(r.season)}</td><td>${esc(r.league)}</td><td colspan="5" style="color:#ff6b6b;font-size:.8rem;">WYCOFANA W TRAKCIE SEZONU</td></tr>`
-            : `<tr class="${cls}"><td>${esc(r.season)}</td><td>${esc(r.league)}</td><td>${r.pos ?? '–'}</td><td>${r.m}</td><td>${r.w}-${r.r}-${r.p}</td><td>${g}</td><td class="h-pkt">${r.pkt}</td></tr>`;
-        return `<div class="history-wrap"><table class="history-table">
-            <thead><tr><th>Sezon</th><th>Liga</th><th>Miejsce</th><th>M</th><th>W-R-P</th><th>Bramki</th><th>Pkt</th></tr></thead>
-            <tbody>${rows.map(r => tr(r)).join('')}</tbody>
-            <tfoot>${tr({ season: 'ŁĄCZNIE', league: rows.length + ' sez.', pos: '–', ...sum }, 'h-total',
-                partial ? 'bil. ' + sign(sum.bil) : `${sum.gz}:${sum.gs}`)}</tfoot>
-        </table></div>
-        ${partial ? '<p style="color:#555;font-size:.75rem;margin-top:10px;">Aggressive League (sezon 0): zachował się tylko bilans bramek, dlatego łącznie podany jest bilans.</p>' : ''}`;
-    }
-
-    function openTeam(league, team) {
-        const d = data[league][team];
-        if (!d) return;
-        document.getElementById('modalTeamName').textContent = team;
-        const body = document.getElementById('modalTeamBody');
-        body.innerHTML = `
-            <div class="team-tabs">
-                <button type="button" class="team-tab active" data-view="season">${esc(season.label)}</button>
-                <button type="button" class="team-tab" data-view="history">HISTORIA</button>
-            </div>
-            <div id="teamView">${seasonView(d)}</div>`;
-        body.querySelectorAll('.team-tab').forEach(b => b.onclick = async () => {
-            body.querySelectorAll('.team-tab').forEach(x => x.classList.toggle('active', x === b));
-            const v = document.getElementById('teamView');
-            if (b.dataset.view === 'season') v.innerHTML = seasonView(d);
-            else { v.innerHTML = '<p class="text-center p-4" style="color:#44b1ff;">Ładowanie historii...</p>'; v.innerHTML = await historyView(team); }
-        });
-        (window._teamModal = window._teamModal || new bootstrap.Modal(document.getElementById('teamModal'))).show();
-    }
-
-    document.addEventListener('click', e => {
-        const b = e.target.closest('.team-btn[data-team]');
-        if (b) openTeam(b.dataset.league, b.dataset.team);
     });
+    openDialog($('#team-dialog'));
+}
 
-    GFL.leaguesFor(season).then(list => list.forEach(loadLeague));
-})();
+/* ---------- ZAKŁADKI LIG (budowane dynamicznie – Aggressive tylko w sezonie 0) ---------- */
+const leagues = await GFL.leaguesFor(season);
+const wanted = new URLSearchParams(location.search).get('liga');
+const first = leagues.includes(wanted) ? wanted : leagues[0];
+$('#league-tabs').innerHTML = leagues.map(lg => `
+    <button type="button" role="tab" id="tab-${lg}" aria-controls="panel-${lg}"
+            aria-selected="${lg === first}" tabindex="${lg === first ? 0 : -1}">${LN[lg]} League</button>`).join('');
+$('#league-panels').innerHTML = leagues.map(lg => `
+    <div role="tabpanel" id="panel-${lg}" aria-labelledby="tab-${lg}"${lg === first ? '' : ' hidden'}>
+        <div class="grid" style="--min:170px" id="teams-${lg}"><p class="loading">Ładowanie drużyn</p></div>
+    </div>`).join('');
+initTabs($('#league-tabs'), {
+    // zapamiętanie ligi w adresie – link można wysłać znajomym
+    onChange: tab => {
+        const p = new URLSearchParams(location.search);
+        p.set('liga', tab.id.replace('tab-', ''));
+        history.replaceState(null, '', '?' + p);
+    }
+});
+
+$('#league-panels').addEventListener('click', e => {
+    const b = e.target.closest('.team-tile[data-team]');
+    if (b) openTeam(b.dataset.league, b.dataset.team);
+});
+
+leagues.forEach(loadLeague);

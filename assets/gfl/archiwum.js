@@ -9,7 +9,7 @@
    ===================================================================== */
 const WYC = name => [name, 0, 0, 0, 0, 0, 0, 0, null, 'wycofana'];
 
-const GFL_ARCHIVE = {
+export const GFL_ARCHIVE = {
 
     '0': {
         elite: [
@@ -138,7 +138,7 @@ const GFL_ARCHIVE = {
    MISTRZOWIE I KRÓLOWIE STRZELCÓW (z Hall of Fame)
    Po każdym sezonie dopisz nowy wpis NA GÓRZE.
    ===================================================================== */
-const GFL_HONOURS = [
+export const GFL_HONOURS = [
     {
         season: 'II',
         champions: { elite: 'KURNIK KASZTELANKI', challenge: 'WPW WICZLINO', aspire: 'KURNIK KASZTELANKI B' },

@@ -2,39 +2,45 @@
 <html lang="pl">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Spalony! Nie ma takiej strony | Gdynia Football League</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ta strona nie istnieje.">
+  <link rel="canonical" href="https://gdyniafl.pl/404.html">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
   <meta name="robots" content="noindex">
-  <link rel="shortcut icon" href="/assets/images/logo-gfl.png-160x160.png" type="image/x-icon">
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
-  <style>
-    body { background:#000; color:#fff; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; margin:0;
-           min-height:100vh; display:flex; align-items:center; justify-content:center; text-align:center; padding:20px; }
-    .bebas { font-family:'Bebas Neue',sans-serif; letter-spacing:1px; }
-    .code { font-size:9rem; line-height:1; color:#44b1ff; }
-    .flag { display:inline-block; background:#ffc107; color:#000; padding:4px 18px; border-radius:6px; font-size:1.6rem; margin:10px 0 15px; }
-    p { color:#888; max-width:460px; margin:0 auto 30px; }
-    .btns { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
-    .btns a { font-family:'Bebas Neue',sans-serif; font-size:1.3rem; letter-spacing:1px; text-decoration:none;
-              padding:10px 26px; border-radius:8px; border:1px solid #44b1ff; color:#44b1ff; transition:.3s; }
-    .btns a:hover, .btns a.main { background:#44b1ff; color:#000; }
-    .btns a.zapisy { border-color:#ffc107; color:#ffc107; }
-    .btns a.zapisy:hover { background:#ffc107; color:#000; }
-    img { height:90px; margin-bottom:10px; }
-  </style>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Gdynia Football League">
+  <meta property="og:locale" content="pl_PL">
+  <meta property="og:url" content="https://gdyniafl.pl/404.html">
+  <meta property="og:title" content="Spalony! Nie ma takiej strony | Gdynia Football League">
+  <meta property="og:description" content="Ta strona nie istnieje.">
+  <meta property="og:image" content="https://gdyniafl.pl/assets/images/og-gfl.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/assets/images/logo-gfl.png-160x160.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/images/logo-gfl.png-160x160.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" href="/assets/fonts/BebasNeue-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/gfl/gfl.css">
+  <script type="module" src="/assets/gfl/layout.js"></script>
+  <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*.html"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
+<main class="error-page">
   <div>
-    <a href="/"><img src="/assets/images/logo-gfl.png-160x160.png" alt="GFL"></a>
-    <div class="code bebas">404</div>
-    <div class="flag bebas">🚩 SPALONY!</div>
+    <a href="/"><img src="/assets/images/logo-gfl.png-160x160.png" alt="Gdynia Football League" width="90" height="90" style="margin:0 auto 10px"></a>
+    <div class="code">404</div>
+    <div class="flag"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg> Spalony!</div>
     <p>Ta strona nie istnieje albo zmieniła adres. Sędzia liniowy podniósł chorągiewkę – wracamy do gry!</p>
-    <div class="btns">
-      <a class="main" href="/">STRONA GŁÓWNA</a>
-      <a href="/druzyny.html">DRUŻYNY</a>
-      <a href="/historia.html">HISTORIA LIGI</a>
-      <a class="zapisy" href="/zapisy.html">ZAPISY</a>
+    <div class="cluster center">
+      <a class="btn btn--blue" href="/">Strona główna</a>
+      <a class="btn btn--ghost" href="/druzyny.html">Drużyny</a>
+      <a class="btn btn--ghost" href="/historia.html">Historia ligi</a>
+      <a class="btn btn--primary" href="/zapisy.html">Zapisy</a>
     </div>
   </div>
+</main>
 </body>
 </html>

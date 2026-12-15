@@ -1,0 +1,32 @@
+{
+  "name": "Gdynia Football League",
+  "short_name": "GFL",
+  "lang": "pl",
+  "description": "Tabele, terminarz, strzelcy i zapisy – Gdynia Football League.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "/assets/images/logo-gfl.png-160x160.png",
+      "sizes": "160x160",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Tabela Elite",
+      "url": "/elite.html"
+    },
+    {
+      "name": "Terminarz boisk",
+      "url": "/boiska.html"
+    },
+    {
+      "name": "Zapisy",
+      "url": "/zapisy.html"
+    }
+  ]
+}

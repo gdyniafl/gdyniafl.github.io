@@ -2,263 +2,74 @@
 <html lang="pl">
 <head>
   <meta charset="UTF-8">
-  <title>O Nas | Gdynia Football League</title>
-    <meta name="description" content="Poznaj Gdynia Football League – historia i idea amatorskiej ligi piłkarskiej w Gdyni.">
-    <meta property="og:title" content="O nas – Gdynia Football League">
-    <meta property="og:description" content="Poznaj Gdynia Football League – historia i idea amatorskiej ligi piłkarskiej w Gdyni.">
-    <meta property="og:image" content="https://gdyniafl.pl/assets/images/og-gfl.jpg">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta property="og:type" content="website">
-  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
-  <link rel="shortcut icon" href="assets/images/logo-gfl.png-160x160.png" type="image/x-icon">
-  <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
-  
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>O nas | Gdynia Football League</title>
+  <meta name="description" content="Poznaj Gdynia Football League – historia i idea amatorskiej ligi piłkarskiej w Gdyni.">
+  <link rel="canonical" href="https://gdyniafl.pl/onas.html">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Gdynia Football League">
+  <meta property="og:locale" content="pl_PL">
+  <meta property="og:url" content="https://gdyniafl.pl/onas.html">
+  <meta property="og:title" content="O nas – Gdynia Football League">
+  <meta property="og:description" content="Poznaj Gdynia Football League – historia i idea amatorskiej ligi piłkarskiej w Gdyni.">
+  <meta property="og:image" content="https://gdyniafl.pl/assets/images/og-gfl.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/images/logo-gfl.png-160x160.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/images/logo-gfl.png-160x160.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="assets/fonts/BebasNeue-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/gfl/gfl.css">
-    <style>
-    h1, h2, h3, .nav-link, .dropdown-item { font-family: 'Bebas Neue', sans-serif !important; text-transform: uppercase; letter-spacing: 1px; }
-    
-    /* Podstawowy układ - bez !important dla kierunku, by mobile mógł to zmienić */
-    .navbar-nav { display: flex !important; align-items: center; }
-    .nav-item { list-style: none; margin-left: 20px; }
-    .nav-link { color: #fff !important; font-size: 1.1rem !important; text-decoration: none !important; }
-
-    /* --- TREŚĆ --- */
-    .page-header { padding: 140px 0 40px 0; text-align: center; background: #0a0a0a; border-bottom: 1px solid #222; }
-    .content-body { padding: 60px 0; line-height: 1.8; color: #ccc; font-size: 1.1rem; }
-    .highlight-card { border-left: 4px solid #44b1ff; background: #0f0f0f; padding: 30px; border-radius: 0 15px 15px 0; margin: 40px 0; }
-    
-    .footer h5 {
-        color: #fff;
-        font-family: 'Bebas Neue', sans-serif;
-        font-size: 1.4rem;
-        letter-spacing: 1px;
-        margin-bottom: 20px;
-    }
-
-    .footer p { line-height: 1.6; }
-    @media (max-width: 991px) {
-        .navbar-nav { 
-            flex-direction: column !important; 
-            background: #000; 
-            padding: 20px; 
-            width: 100%; 
-        }
-        /* Ukrywamy kontener collapse, dopóki nie dostanie klasy .show od Bootstrapa */
-        .collapse:not(.show) .navbar-nav { 
-            display: none !important; 
-        }
-        .nav-item { margin: 10px 0 !important; margin-left: 0 !important; }
-        .navbar-brand img { height: 3.5rem !important; }
-    }
-  </style>
+  <script type="module" src="assets/gfl/layout.js"></script>
+  <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*.html"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
+<gfl-header></gfl-header>
 
-<nav class="navbar navbar-expand-lg fixed-top">
-    <div class="container">
-        <a class="navbar-brand" href="index.html"><img src="assets/images/logo-gfl.png-160x160.png" alt="GFL"></a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#gflNav" aria-label="Menu">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse justify-content-end" id="gflNav">
-            <ul class="navbar-nav">
-                <li class="nav-item"><a class="nav-link" href="aktualnosci.html">Aktualności</a></li>
-                <li class="nav-item"><a class="nav-link" href="onas.html">O nas</a></li>
-               <li class="nav-item"><a class="nav-link" href="druzyny.html">Drużyny</a></li>
-              
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" id="rozDrop" data-bs-toggle="dropdown">Rozgrywki</a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="elite.html">Elite League</a></li>
-                        <li><a class="dropdown-item" href="challenge.html">Challenge League</a></li>
-                        <li><a class="dropdown-item" href="aspire.html">Aspire League</a></li>
-                    </ul>
-                </li>
-                <li class="nav-item"><a class="nav-link" href="boiska.html">Terminarz Boisk</a></li>
-                <li class="nav-item"><a class="nav-link" href="regulamin.html">Regulamin</a></li>
-                <li class="nav-item">
-                    <a class="nav-link" href="zapisy.html" style="border: 1px solid #44b1ff; padding: 5px 15px !important; border-radius: 5px; color: #44b1ff !important;">
-                        Zapisy
-                    </a>
-                </li>
-        </ul>
-        </div>
+<main id="main">
+<header class="page-hero">
+  <div class="container">
+    <h1>O nas</h1>
+    <p>Amatorska pasja, profesjonalna organizacja</p>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container container--narrow prose">
+    <p class="lead">Gdynia Football League (GFL) to amatorska liga piłkarska, która powstała z prostej potrzeby – chęci wyjścia z domu, wspólnego ruchu i poczucia sportowej rywalizacji. Wszystko zaczęło się od <strong>Sezonu 0</strong>, a dziś mamy za sobą już dwa pełne sezony i szykujemy <strong>Sezon III</strong>, łącząc setki pasjonatów piłki z całej Gdyni.</p>
+
+    <div class="callout reveal">
+      <h3 class="is-blue">Miejsce dla każdego</h3>
+      <p class="mt-1">Naszym celem jest stworzenie przestrzeni dla każdego. Niezależnie od tego, czy grałeś w klubach, czy po prostu lubisz pokopać piłkę z kumplami na osiedlu – GFL jest dla Ciebie. Stawiamy na integrację i radość z gry, dbając jednocześnie o profesjonalną oprawę statystyczną i organizacyjną.</p>
     </div>
-</nav>
 
-<section class="page-header">
-    <div class="container">
-        <h1 class="display-1">O NAS</h1>
-        <p style="color: #44b1ff; letter-spacing: 3px;">AMATORSKA PASJA, PROFESJONALNA ORGANIZACJA</p>
+    <div class="grid grid--fit reveal" style="--min:150px">
+      <div class="card stat-tile"><div class="num">3</div><div class="eyebrow">Ligi</div></div>
+      <div class="card stat-tile"><div class="num">36</div><div class="eyebrow">Drużyn</div></div>
+      <div class="card stat-tile"><div class="num">548+</div><div class="eyebrow">Graczy</div></div>
     </div>
-</section>
 
-<section class="content-body">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-lg-9">
-                <p>Gdynia Football League (GFL) to amatorska liga piłkarska, która powstała z prostej potrzeby – chęci wyjścia z domu, wspólnego ruchu i poczucia sportowej rywalizacji. Wszystko zaczęło się od <strong>Sezonu 0</strong>, a dziś mamy za sobą już dwa pełne sezony i szykujemy <strong>Sezon III</strong>, łącząc setki pasjonatów piłki z całej Gdyni.</p>
-                <div class="highlight-card">
-                    <h2 class="h4" style="color: #44b1ff; margin-bottom: 15px;">MIEJSCE DLA KAŻDEGO</h2>
-                    <p class="mb-0">Naszym celem jest stworzenie przestrzeni dla każdego. Niezależnie od tego, czy grałeś w klubach, czy po prostu lubisz pokopać piłkę z kumplami na osiedlu – GFL jest dla Ciebie. Stawiamy na integrację i radość z gry, dbając jednocześnie o profesjonalną oprawę statystyczną i organizacyjną.</p>
-                </div>
-                <h2 class="mt-5">JAK DZIAŁAMY?</h2>
-                <p>Jesteśmy ligą specyficzną i dumną ze swojej amatorskiej formy. Gramy na terenie całej Gdyni, wykorzystując ogólnodostępną infrastrukturę. Nie mamy narzuconych sędziów – wierzymy w ducha <strong>Fair Play</strong> i wzajemny szacunek zawodników na boisku. To Wy rozstrzygacie sporne sytuacje, co buduje wyjątkową kulturę naszej ligi.</p>
-                <p class="mt-4">Nad całością czuwa założyciel i jedyny organizator – <strong>Ezechiel "Ezi"</strong>. Dzięki takiemu podejściu GFL zachowuje autentyczny, podwórkowy klimat, serwując go w nowoczesnym, ligowym wydaniu.</p>
-                <p class="text-center mt-5">Podoba Ci się, jak rozwija się GFL? Wesprzyj ligę wirtualną kawą i dorzuć swoją cegiełkę do lepszych nagród i statystyk!<br><br>
-                <span style="font-style: italic;">Do zobaczenia na boisku!</span></p>
-            </div>
-      
-      <div style="width: 100%; max-width: 600px; font-family: Arial, sans-serif;">
-          <div
-            style="
-              box-sizing: border-box;
-              background-color: #FFFFFF;
-              padding: 16px;
-              border-radius: 16px;
-              box-shadow: 0 0 rgba(0,0,0,0), 0 0 rgba(0,0,0,0), 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
-              width: 100%;
-              background-color: #004725;
-              color: #FFFFFF;
-              text-align: center;
-            "
-          >
-            <h3 style="font-size: 15px; font-weight: 600; line-height: 1.5; margin: 0;">
-              Postaw kawę za:
-            </h3>
-          </div>
+    <h2>Jak działamy?</h2>
+    <p>Jesteśmy ligą specyficzną i dumną ze swojej amatorskiej formy. Gramy na terenie całej Gdyni, wykorzystując ogólnodostępną infrastrukturę. Nie mamy narzuconych sędziów – wierzymy w ducha <strong>Fair Play</strong> i wzajemny szacunek zawodników na boisku. To Wy rozstrzygacie sporne sytuacje, co buduje wyjątkową kulturę naszej ligi.</p>
+    <p>Nad całością czuwa założyciel i jedyny organizator – <strong>Ezechiel „Ezi”</strong>. Dzięki takiemu podejściu GFL zachowuje autentyczny, podwórkowy klimat, serwując go w nowoczesnym, ligowym wydaniu.</p>
 
-          <div style="display: flex; gap: 8px; margin-top: 12px; justify-content: center;">
-            
-              <a
-                href="https://buycoffee.to/gfl?coffeeSize=small"
-                style="
-                  display: flex;
-                  flex-direction: column;
-                  justify-content: center;
-                  align-items: center;
-                  padding: 16px;
-                  border-radius: 16px;
-                  box-shadow: 0 0 rgba(0,0,0,0), 0 0 rgba(0,0,0,0), 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
-                  width: 100%;
-                  text-align: center;
-                  background-color: #004725;
-                  color: #FFFFFF;
-                  text-decoration: none;
-                "
-                target="_blank" rel="noopener"
-                title="Postaw kawę za: 5 zł"
-              >
-                <img src="https://buycoffee.to/static/img/icons/coffee-small-dark.svg" alt="small coffee icon" style="width: 36px; height: 36px;" />
-                <span style="font-size: 15px; font-weight: 700; margin-top: 8px; line-height: 1.5;">
-                  5 zł
-                </span>
-              </a>
-            
-              <a
-                href="https://buycoffee.to/gfl?coffeeSize=medium"
-                style="
-                  display: flex;
-                  flex-direction: column;
-                  justify-content: center;
-                  align-items: center;
-                  padding: 16px;
-                  border-radius: 16px;
-                  box-shadow: 0 0 rgba(0,0,0,0), 0 0 rgba(0,0,0,0), 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
-                  width: 100%;
-                  text-align: center;
-                  background-color: #004725;
-                  color: #FFFFFF;
-                  text-decoration: none;
-                "
-                target="_blank" rel="noopener"
-                title="Postaw kawę za: 10 zł"
-              >
-                <img src="https://buycoffee.to/static/img/icons/coffee-medium-dark.svg" alt="medium coffee icon" style="width: 36px; height: 36px;" />
-                <span style="font-size: 15px; font-weight: 700; margin-top: 8px; line-height: 1.5;">
-                  10 zł
-                </span>
-              </a>
-            
-              <a
-                href="https://buycoffee.to/gfl?coffeeSize=large"
-                style="
-                  display: flex;
-                  flex-direction: column;
-                  justify-content: center;
-                  align-items: center;
-                  padding: 16px;
-                  border-radius: 16px;
-                  box-shadow: 0 0 rgba(0,0,0,0), 0 0 rgba(0,0,0,0), 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
-                  width: 100%;
-                  text-align: center;
-                  background-color: #004725;
-                  color: #FFFFFF;
-                  text-decoration: none;
-                "
-                target="_blank" rel="noopener"
-                title="Postaw kawę za: 15 zł"
-              >
-                <img src="https://buycoffee.to/static/img/icons/coffee-large-dark.svg" alt="large coffee icon" style="width: 36px; height: 36px;" />
-                <span style="font-size: 15px; font-weight: 700; margin-top: 8px; line-height: 1.5;">
-                  15 zł
-                </span>
-              </a>
-            
-          </div>
+    <div class="card cta-box reveal">
+      <h2 style="border:0;margin-top:0;color:var(--text)">Wesprzyj ligę</h2>
+      <p class="mt-1">Podoba Ci się, jak rozwija się GFL? Postaw wirtualną kawę i dorzuć swoją cegiełkę do lepszych nagród i statystyk!</p>
+      <div class="coffee mt-3">
+        <a href="https://buycoffee.to/gfl?coffeeSize=small" target="_blank" rel="noopener"><img src="https://buycoffee.to/static/img/icons/coffee-small-dark.svg" alt="" width="36" height="36" loading="lazy">5 zł</a>
+        <a href="https://buycoffee.to/gfl?coffeeSize=medium" target="_blank" rel="noopener"><img src="https://buycoffee.to/static/img/icons/coffee-medium-dark.svg" alt="" width="36" height="36" loading="lazy">10 zł</a>
+        <a href="https://buycoffee.to/gfl?coffeeSize=large" target="_blank" rel="noopener"><img src="https://buycoffee.to/static/img/icons/coffee-large-dark.svg" alt="" width="36" height="36" loading="lazy">15 zł</a>
       </div>
-        </div>
+      <p class="mt-3"><em>Do zobaczenia na boisku!</em></p>
     </div>
+  </div>
 </section>
+</main>
 
-<footer class="footer">
-    <div class="container">
-        <div class="row">
-            
-            <div class="col-lg-4 col-md-6 mb-4">
-                <h5>GDYNIA FOOTBALL LEAGUE</h5>
-                <p>Największa amatorska liga piłkarska w Gdyni. Tworzymy przestrzeń dla pasjonatów futbolu, łącząc sportową rywalizację z profesjonalną oprawą medialną.</p>
-                <p style="color: #444;">📍 Gdynia, Polska</p>
-                <a href="https://buycoffee.to/gfl" target="_blank" rel="noopener"><img src="https://buycoffee.to/static/img/share/share-button-dark.png" style="width: 146px; height: 38px" alt="Postaw kawę dla Gdynia Football League na buycoffee.to"></a>
-            </div>
-
-            <div class="col-lg-4 col-md-6 mb-4">
-                <h5>NA SKRÓTY</h5>
-                <ul class="footer-links">
-                    <li><a href="index.html">Strona Główna</a></li>
-                    <li><a href="aktualnosci.html">Aktualności</a></li>
-                    <li><a href="historia.html">Historia Ligi</a></li>
-                    <li><a href="regulamin.html">Regulamin Ligi</a></li>
-                    <li><a href="onas.html">O Nas</a></li>
-                    <li><a href="druzyny.html">Drużyny</a></li>
-                    <li><a href="boiska.html">Terminarz Boisk</a></li>
-                    <li><a href="zapisy.html">Zapisy</a></li>
-                </ul>
-            </div>
-
-            <div class="col-lg-4 col-md-12">
-                <h5>ŚLEDŹ NAS</h5>
-                <div class="d-flex flex-column align-items-start">
-                    <a href="https://www.facebook.com/profile.php?id=61577475248674" target="_blank" rel="noopener" class="social-btn">OBSERWUJ NA FACEBOOKU ↗</a>
-                    <a href="https://www.instagram.com/gdyniafl/" target="_blank" rel="noopener" class="social-btn">OBSERWUJ NA INSTAGRAMIE ↗</a>
-                    <a href="https://www.tiktok.com/@gdyniafl" target="_blank" rel="noopener" class="social-btn">OBSERWUJ NA TIKTOK ↗</a>
-                    <a href="mailto:gdyniafootballleague@gmail.com" class="social-btn btn-contact">WSPÓŁPRACA / KONTAKT ✉</a>
-                </div>
-            </div>
-
-        </div>
-
-        <div class="copyright-row">
-            &copy; 2026 Gdynia Football League. Wszystkie prawa zastrzeżone.<br>
-            Design & Code: Ezi
-        </div>
-    </div>
-</footer>
-<script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
-<script src="assets/gfl/config.js"></script>
-<script src="assets/gfl/gfl.js"></script>
+<gfl-footer></gfl-footer>
 </body>
 </html>

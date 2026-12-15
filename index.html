@@ -2,578 +2,119 @@
 <html lang="pl">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Gdynia Football League | Oficjalna Strona</title>
-    <meta name="description" content="Gdynia Football League – największa amatorska liga piłkarska w Gdyni. Terminarz, wyniki, strzelcy i zapisy drużyn.">
-    <meta property="og:title" content="Gdynia Football League">
-    <meta property="og:description" content="Gdynia Football League – największa amatorska liga piłkarska w Gdyni. Terminarz, wyniki, strzelcy i zapisy drużyn.">
-    <meta property="og:image" content="https://gdyniafl.pl/assets/images/og-gfl.jpg">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta property="og:type" content="website">
-  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
-  <link rel="shortcut icon" href="assets/images/logo-gfl.png-160x160.png" type="image/x-icon">
-  <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
-
+  <meta name="description" content="Gdynia Football League – największa amatorska liga piłkarska w Gdyni. Terminarz, wyniki, strzelcy i zapisy drużyn.">
+  <link rel="canonical" href="https://gdyniafl.pl/">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Gdynia Football League">
+  <meta property="og:locale" content="pl_PL">
+  <meta property="og:url" content="https://gdyniafl.pl/">
+  <meta property="og:title" content="Gdynia Football League">
+  <meta property="og:description" content="Gdynia Football League – największa amatorska liga piłkarska w Gdyni. Terminarz, wyniki, strzelcy i zapisy drużyn.">
+  <meta property="og:image" content="https://gdyniafl.pl/assets/images/og-gfl.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/images/logo-gfl.png-160x160.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/images/logo-gfl.png-160x160.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="assets/fonts/BebasNeue-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/gfl/gfl.css">
-    <style>
-    h1, h2, h3, h4, .nav-link, .stat-num, .hof-name { font-family: 'Bebas Neue', sans-serif !important; text-transform: uppercase; letter-spacing: 1px; }
-    .navbar-nav { display: flex !important; align-items: center !important; flex-direction: row !important; }
-    .nav-link { color: #fff !important; font-size: 1.1rem !important; text-decoration: none !important; }
-
-    /* --- HERO --- */
-    .hero-section { 
-        padding: 180px 0 120px 0; 
-        text-align: center; 
-        background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('assets/images/background-gfl.jpg'); 
-        background-size: cover; background-position: center;
-    }
-    .hero-title { font-size: 5rem; line-height: 1; }
-    .btn-audio { background: #ffc107; color: #000; font-weight: bold; border: none; padding: 12px 30px; border-radius: 5px; margin-top: 20px; }
-
-    /* --- MATCH CENTER (ZAAWANSOWANA KARUZELA SWIPE) --- */
-    .match-center { padding: 60px 0; background: #050505; position: relative; }
-    
-    .match-scroll-container { position: relative; display: flex; align-items: center; }
-
-    .match-scroll { 
-        display: flex; gap: 20px; padding-bottom: 15px; overflow-x: auto; scroll-behavior: smooth;
-        -webkit-overflow-scrolling: touch; scrollbar-width: none; -ms-overflow-style: none; width: 100%;
-    }
-    .match-scroll::-webkit-scrollbar { display: none; }
-
-    .match-card { 
-        min-width: 300px; flex-shrink: 0; background: #0f0f0f; border: 1px solid #222; 
-        border-radius: 10px; padding: 20px; transition: 0.3s; cursor: pointer;
-    }
-    .match-card:hover { border-color: #44b1ff; transform: translateY(-5px); box-shadow: 0 10px 20px rgba(68, 177, 255, 0.1); }
-
-    /* Strzałki nawigacyjne */
-    .scroll-btn {
-        background: #111; color: #44b1ff; border: 1px solid #333; border-radius: 50%; width: 40px; height: 40px;
-        font-size: 1.2rem; display: flex; align-items: center; justify-content: center; cursor: pointer;
-        transition: 0.3s; position: absolute; z-index: 10; box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-    }
-    .scroll-btn:hover { background: #44b1ff; color: #000; border-color: #44b1ff; }
-    .scroll-left { left: -20px; }
-    .scroll-right { right: -20px; }
-    
-    @media (max-width: 768px) { .scroll-btn { display: none; } }
-
-    .league-tag { font-size: 0.7rem; color: #44b1ff; font-weight: bold; letter-spacing: 1px; }
-    .team-row { display: flex; justify-content: space-between; font-weight: bold; margin: 5px 0; }
-    .score-box { color: #44b1ff; font-family: 'Bebas Neue'; font-size: 1.4rem; }
-
-    .live-dot {
-        height: 8px; width: 8px; background-color: #ff0000; border-radius: 50%; display: inline-block;
-        animation: blink 1.5s infinite; margin-right: 5px;
-    }
-    @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 1; } }
-
-    .match-info { 
-        margin-top: 15px; padding-top: 10px; border-top: 1px solid #222; font-size: 0.8rem; 
-        color: #888; display: flex; justify-content: space-between; text-transform: uppercase; letter-spacing: 1px;
-    }
-    .match-info b { color: #44b1ff; font-weight: normal; }
-
-    /* --- WIDGET SYMULACJI (PASKI) --- */
-    .pred-wrapper { width: 100%; margin-top: 25px; }
-    .pred-team-labels { display: flex; justify-content: space-between; font-family: 'Bebas Neue'; font-size: 1.3rem; margin-bottom: 5px; }
-    .pred-bar-container { width: 100%; height: 35px; background: #222; border-radius: 8px; overflow: hidden; display: flex; }
-    .pred-bar-home { height: 100%; background: linear-gradient(90deg, #0056b3, #44b1ff); display: flex; align-items: center; padding-left: 15px; font-weight: bold; font-size: 1.1rem; transition: width 1.5s cubic-bezier(0.165, 0.84, 0.44, 1); white-space: nowrap; }
-    .pred-bar-away { height: 100%; background: linear-gradient(90deg, #ff9800, #ffc107); display: flex; align-items: center; justify-content: flex-end; padding-right: 15px; font-weight: bold; color: #000; font-size: 1.1rem; transition: width 1.5s cubic-bezier(0.165, 0.84, 0.44, 1); white-space: nowrap; }
-
-    /* --- STATS --- */
-    .stats-bar { background: #0a0a0a; padding: 50px 0; border-top: 1px solid #111; border-bottom: 1px solid #111; }
-    .stat-box { text-align: center; }
-    .stat-num { font-size: 3.5rem; color: #44b1ff; line-height: 1; }
-    .stat-label { color: #666; font-size: 0.9rem; text-transform: uppercase; }
-
-    /* --- WIDGET STRZELCÓW --- */
-    .top-scorers-section { padding: 80px 0; background: #000; }
-    .section-title { font-size: 3.5rem; margin-bottom: 50px; color: #fff; }
-
-    .league-column { background: #080808; border: 1px solid #1a1a1a; border-radius: 15px; padding: 25px; height: 100%; }
-    .league-header { color: #44b1ff; border-bottom: 1px solid #222; margin-bottom: 20px; padding-bottom: 10px; text-align: center; }
-
-    .scorer-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 10px; border-bottom: 1px solid #111; transition: 0.2s; border-radius: 6px; }
-    .scorer-item:last-child { border-bottom: none; }
-    .scorer-info { display: flex; flex-direction: column; }
-    .scorer-name { font-family: 'Bebas Neue'; font-size: 1.3rem; color: #fff; line-height: 1; }
-    .scorer-team { font-size: 0.75rem; color: #666; text-transform: uppercase; }
-    .scorer-count { font-family: 'Bebas Neue'; font-size: 1.8rem; color: #44b1ff; background: rgba(68, 177, 255, 0.05); padding: 0 10px; border-radius: 5px; }
-
-    .scorer-item.leader-highlight { background: rgba(68, 177, 255, 0.06); border: 1px solid rgba(68, 177, 255, 0.15); margin-bottom: 5px; }
-    .scorer-item:first-child .scorer-name { color: #ffd700; }
-    .scorer-item:first-child .scorer-count { color: #ffd700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.3); }
-
-    /* --- HALL OF FAME --- */
-    .hof-section { padding: 80px 0; text-align: center; }
-    .hof-card { background: #080808; border: 1px solid #333; padding: 20px; border-radius: 10px; margin-bottom: 20px; transition: 0.3s; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-    .hof-card.gold { border-color: #C9A050; }
-    .hof-card:hover { transform: translateY(-5px); border-color: #44b1ff; }
-    .hof-name { font-size: 1.4rem; color: #fff; margin: 5px 0; line-height: 1.1; }
-    .hof-label { color: #666; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; font-family: sans-serif; }
-    .hof-stat { color: #44b1ff; font-weight: bold; font-size: 0.9rem; margin-top: 5px; }
-
-    /* Stylowanie zakładek Hall of Fame */
-    .hof-tabs-nav { display: flex; justify-content: center; gap: 12px; margin: 30px 0 45px 0; flex-wrap: wrap; }
-    .hof-tab-btn {
-        background: #0d0d0d; border: 1px solid #333; color: #888;
-        font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; letter-spacing: 1px;
-        padding: 10px 28px; border-radius: 8px; transition: 0.3s; cursor: pointer;
-    }
-    .hof-tab-btn:hover { color: #fff; border-color: #555; transform: translateY(-2px); }
-    .hof-tab-btn.active {
-        background: #C9A050; color: #000; font-weight: bold; border-color: #C9A050;
-        box-shadow: 0 4px 15px rgba(201, 160, 80, 0.25);
-    }
-    .hof-tab-content { display: none; animation: fadeInHof 0.4s ease-in-out; }
-    .hof-tab-content.active { display: block; }
-    @keyframes fadeInHof {
-        from { opacity: 0; transform: translateY(8px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    .footer h5 { color: #fff; font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; letter-spacing: 1px; margin-bottom: 20px; }
-    .footer p { line-height: 1.6; }
-
-    .partners-section { padding: 60px 0; background: #050505; border-top: 1px solid #111; text-align: center; }
-    .partner-wrapper { display: flex; justify-content: center; align-items: center; gap: 50px; flex-wrap: wrap; margin-top: 30px; }
-    .partner-card { filter: grayscale(1); opacity: 0.6; transition: 0.4s; text-decoration: none !important; color: #fff !important; display: flex; flex-direction: column; align-items: center; }
-    .partner-card:hover { filter: grayscale(0); opacity: 1; transform: scale(1.05); }
-    .partner-logo { height: 60px; width: auto; margin-bottom: 10px; background: #111; padding: 10px 20px; border-radius: 10px; border: 1px solid #222; }
-    .partner-name { font-family: 'Bebas Neue'; font-size: 1.2rem; letter-spacing: 1px; }
-
-    .join-partners { margin-top: 40px; font-size: 0.8rem; color: #444; text-transform: uppercase; letter-spacing: 2px; }
-    .join-partners a { color: #44b1ff; text-decoration: none; }
-
-    @media (max-width: 991px) {
-        .navbar-nav { flex-direction: column !important; background: #000; padding: 20px; width: 100%; position: absolute; top: 100%; left: 0; display: none; }
-        
-        .nav-item { margin: 10px 0 !important; }
-        .hero-title { font-size: 3rem; }
-    }
-  </style>
+  <script type="module" src="assets/gfl/layout.js"></script>
+  <link rel="preload" href="assets/video/hero-poster.jpg" as="image" fetchpriority="high">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SportsOrganization", "name": "Gdynia Football League", "alternateName": "GFL", "url": "https://gdyniafl.pl/", "logo": "https://gdyniafl.pl/assets/images/logo-gfl.png-160x160.png", "sport": "Soccer", "email": "gdyniafootballleague@gmail.com", "address": {"@type": "PostalAddress", "addressLocality": "Gdynia", "addressCountry": "PL"}, "sameAs": ["https://www.facebook.com/profile.php?id=61577475248674", "https://www.instagram.com/gdyniafl/", "https://www.tiktok.com/@gdyniafl"]}</script>
+  <script type="module" src="assets/gfl/home.js"></script>
+  <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*.html"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
+<gfl-header></gfl-header>
 
-<div style="background: #0a0a0a; border-bottom: 1px solid #111; padding: 8px 0; font-size: 0.8rem; letter-spacing: 1px;">
-    <div class="container d-flex justify-content-end align-items-center">
-        <span style="color: #666; margin-right: 10px;">ZARZĄDZANIE KLUBEM:</span>
-        <a href="panel.html" target="_blank" rel="noopener" style="color: #ffc107; text-decoration: none; font-weight: bold; font-family: 'Bebas Neue'; font-size: 0.9rem;">
-            PANEL KAPITANA 🔐
-        </a>
+<main id="main">
+<section class="hero">
+  <div class="container">
+    <h1>Gdynia Football League</h1>
+    <p class="hero__tagline">WIĘCEJ NIŻ PIŁKA</p>
+    <p class="status-pill" id="hero-status" aria-live="polite">Trwają zapisy do Sezonu III</p>
+    <div class="cluster center hero__actions">
+      <a class="btn btn--primary" href="zapisy.html"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> Zapisz drużynę</a>
+      <button type="button" class="btn btn--ghost" id="audio-btn" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>Odsłuchaj zapowiedź</span></button>
     </div>
-</div>
-
-<nav class="navbar navbar-expand-lg" style="position: sticky; top: 0; z-index: 1030;">
-    <div class="container">
-        <a class="navbar-brand" href="index.html"><img src="assets/images/logo-gfl.png-160x160.png" alt="GFL"></a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#gflNav" aria-label="Menu">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse justify-content-end" id="gflNav">
-            <ul class="navbar-nav">
-                <li class="nav-item"><a class="nav-link" href="aktualnosci.html">Aktualności</a></li>
-                <li class="nav-item"><a class="nav-link" href="onas.html">O nas</a></li>
-                <li class="nav-item"><a class="nav-link" href="druzyny.html">Drużyny</a></li>
-                
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" id="rozDrop" data-bs-toggle="dropdown">Rozgrywki</a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="elite.html">Elite League</a></li>
-                        <li><a class="dropdown-item" href="challenge.html">Challenge League</a></li>
-                        <li><a class="dropdown-item" href="aspire.html">Aspire League</a></li>
-                    </ul>
-                </li>
-                <li class="nav-item"><a class="nav-link" href="boiska.html">Terminarz Boisk</a></li>
-                <li class="nav-item"><a class="nav-link" href="regulamin.html">Regulamin</a></li>
-                <li class="nav-item">
-                    <a class="nav-link" href="zapisy.html" style="border: 1px solid #44b1ff; padding: 5px 15px !important; border-radius: 5px; color: #44b1ff !important;">
-                        Zapisy
-                    </a>
-                </li>
-            </ul>
-        </div>
-    </div>
-</nav>
-
-<section class="hero-section">
-    <div class="container">
-        <h1 class="hero-title">GDYNIA FOOTBALL LEAGUE</h1>
-        <p style="letter-spacing: 5px; color: #44b1ff;">WIĘCEJ NIŻ PIŁKA</p>
-
-<p id="hero-status" style="margin-top:20px; color:#ffc107; font-weight:bold; letter-spacing:2px; font-size:1.1rem;">&nbsp;</p>
-
-<button class="btn-audio" onclick="playAudio()">ODSŁUCHAJ ZAPOWIEDŹ</button>
-
-    </div>
+  </div>
 </section>
 
-<!-- AKTUALNA KOLEJKA – widoczna automatycznie od SEASON_START (assets/gfl/config.js) -->
-<section class="match-center" id="live-round" style="display:none;">
-    <div class="container position-relative">
-        <h2 class="mb-1">AKTUALNA KOLEJKA</h2>
-        <p style="color: #666; font-size: 0.85rem; margin-bottom: 20px;">KLIKNIJ W MECZ, ABY SPRAWDZIĆ SYMULACJĘ SZANS</p>
-        <div class="match-scroll-container">
-            <button class="scroll-btn scroll-left" onclick="scrollMatches(-320)" aria-label="Wstecz">&#10094;</button>
-            <div class="match-scroll" id="match-center-wrapper">
-                <div style="padding: 20px; color: #44b1ff;">ŁADOWANIE TERMINARZA...</div>
-            </div>
-            <button class="scroll-btn scroll-right" onclick="scrollMatches(320)" aria-label="Dalej">&#10095;</button>
-        </div>
+<!-- AKTUALNA KOLEJKA – widoczna automatycznie od SEASON_START (config.js) -->
+<section class="section section--alt" id="live-round" hidden>
+  <div class="container">
+    <div class="section-head"><h2>Aktualna kolejka</h2><p>Kliknij w mecz, aby sprawdzić symulację szans</p></div>
+    <div class="carousel">
+      <button type="button" class="icon-btn carousel__btn carousel__btn--prev" data-dir="-1" aria-label="Poprzednie mecze"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></button>
+      <div class="carousel__track" id="matches" tabindex="0" aria-label="Mecze bieżącej kolejki"><p class="loading">Ładowanie terminarza</p></div>
+      <button type="button" class="icon-btn carousel__btn carousel__btn--next" data-dir="1" aria-label="Następne mecze"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
     </div>
+  </div>
 </section>
 
-<!-- PRZERWA MIĘDZYSEZONOWA – widoczna do SEASON_START -->
-<section class="match-center" id="off-season">
-    <div class="container text-center">
-        <h2 class="mb-3">SEZON III WYSTARTUJE WIOSNĄ 2027</h2>
-        <p style="color:#44b1ff; font-size:1.2rem;">Planowany start rozgrywek: przełom marca i kwietnia 2027.</p>
-        <p style="color:#ccc; max-width:800px; margin:0 auto;">
-            Dziękujemy wszystkim drużynom za Sezon II! Trwają zapisy do Sezonu III &ndash; zgłoś swoją drużynę,
-            a gdy ruszy pierwsza kolejka, w tym miejscu pojawią się aktualne mecze.
-        </p>
-        <div style="margin-top:30px;">
-            <a href="zapisy.html"
-               style="background:#ffc107;color:#000;padding:12px 30px;border-radius:8px;text-decoration:none;font-family:'Bebas Neue';font-size:1.3rem;">
-                ZAPISZ DRUŻYNĘ
-            </a>
-        </div>
-    </div>
+<!-- PRZERWA + LICZBY (bento) -->
+<section class="section">
+  <div class="container bento">
+    <article class="card tile-feature span-6 reveal" id="offseason-tile">
+      <h2>Sezon III wystartuje wiosną 2027</h2>
+      <p class="is-blue" id="offseason-date" style="font-weight:600">Planowany start rozgrywek: przełom marca i kwietnia 2027.</p>
+      <div class="countdown" id="countdown" role="timer" aria-label="Czas do startu sezonu"></div>
+      <p class="lead">Dziękujemy wszystkim drużynom za Sezon II! Trwają zapisy do Sezonu III – zgłoś swoją drużynę, a gdy ruszy pierwsza kolejka, w tym miejscu pojawią się aktualne mecze.</p>
+      <a class="btn btn--primary" href="zapisy.html"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> Zapisz drużynę</a>
+    </article>
+    <!-- prawdziwe liczby w HTML – widoczne dla Google i bez JS; animacja tylko jako efekt -->
+    <div class="card stat-tile reveal"><div class="num" data-target="3">3</div><div class="eyebrow">Ligi</div></div>
+    <div class="card stat-tile reveal"><div class="num" data-target="36">36</div><div class="eyebrow">Drużyn</div></div>
+    <div class="card stat-tile reveal"><div class="num" data-target="548" data-suffix="+">548+</div><div class="eyebrow">Graczy</div></div>
+  </div>
 </section>
 
-<section class="stats-bar">
-    <div class="container">
-        <div class="row">
-            <div class="col-4 stat-box"><div class="stat-num counter" data-target="3">0</div><div class="stat-label">Ligi</div></div>
-            <div class="col-4 stat-box"><div class="stat-num counter" data-target="36">0</div><div class="stat-label">Drużyn</div></div>
-            <div class="col-4 stat-box"><div class="stat-num counter" data-target="548">0</div><div class="stat-label">Graczy</div></div>
-        </div>
-    </div>
+<section class="section section--alt">
+  <div class="container">
+    <div class="section-head"><h2>Liderzy strzelców</h2><p id="scorers-season"></p></div>
+    <div class="grid grid--fit" id="scorers"><p class="loading">Pobieranie klasyfikacji</p></div>
+  </div>
 </section>
 
-<section class="top-scorers-section">
-    <div class="container">
-        <h2 class="section-title text-center" style="margin-bottom:10px;">LIDERZY STRZELCÓW</h2>
-        <p id="scorers-season" class="text-center" style="color:#44b1ff; letter-spacing:2px; margin-bottom:40px;"></p>
-        <div class="row g-4" id="scorers-container">
-            <p class="text-center w-100">Pobieranie aktualnej klasyfikacji...</p>
-        </div>
-    </div>
-</section>  
-
-<section class="hof-section">
-    <div class="container">
-        <h2 style="color: #C9A050; font-size: 3.5rem;">HALL OF FAME</h2>
-
-        <!-- TABS / WYBÓR SEZONU -->
-        <div class="hof-tabs-nav">
-            <button class="hof-tab-btn active" onclick="switchHofTab('s2', this)">SEZON II</button>
-            <button class="hof-tab-btn" onclick="switchHofTab('s1', this)">SEZON I</button>
-            <button class="hof-tab-btn" onclick="switchHofTab('s0', this)">SEZON 0</button>
-        </div>
-
-        <!-- SEZON II -->
-        <div class="hof-tab-content active" id="hof-s2">
-            <div class="row justify-content-center">
-                <div class="col-6 col-md-4 mb-4"><div class="hof-card gold"><div class="hof-label">MISTRZ ELITE</div><div class="hof-name">KURNIK KASZTELANKI</div>🏆</div></div>
-                <div class="col-6 col-md-4 mb-4"><div class="hof-card"><div class="hof-label">MISTRZ CHALLENGE</div><div class="hof-name">WPW WICZLINO</div>🏆</div></div>
-                <div class="col-6 col-md-4 mb-4"><div class="hof-card"><div class="hof-label">MISTRZ ASPIRE</div><div class="hof-name">KURNIK KASZTELANKI B</div>🏆</div></div>
-                <div class="col-6 col-md-4 mb-4"><div class="hof-card"><div class="hof-label">KRÓL ELITE (S2)</div><div class="hof-name">PATRYK KLINKUSZ</div><div class="hof-label" style="margin-top:2px;">ZKS ZAGÓRZAK RUMIA</div><div class="hof-stat">36 GOLI ⚽</div></div></div>
-                <div class="col-6 col-md-4 mb-4"><div class="hof-card"><div class="hof-label">KRÓL CHALLENGE (S2)</div><div class="hof-name">ARTUR ELIASZ</div><div class="hof-label" style="margin-top:2px;">FC GOTENHOF</div><div class="hof-stat">55 GOLI ⚽</div></div></div>
-                <div class="col-6 col-md-4 mb-4"><div class="hof-card"><div class="hof-label">KRÓL ASPIRE (S2)</div><div class="hof-name">ROMAN PANKIV</div><div class="hof-label" style="margin-top:2px;">INAZUMA ELEVEN 2025</div><div class="hof-stat">41 GOLI ⚽</div></div></div>
-            </div>
-        </div>
-
-        <!-- SEZON I -->
-        <div class="hof-tab-content" id="hof-s1">
-            <div class="row justify-content-center">
-                <div class="col-6 col-md-4 mb-4"><div class="hof-card gold"><div class="hof-label">MISTRZ ELITE</div><div class="hof-name">CZARODZIEJSKIE LISY</div>🏆</div></div>
-                <div class="col-6 col-md-4 mb-4"><div class="hof-card"><div class="hof-label">MISTRZ CHALLENGE</div><div class="hof-name">COCCOLINO FRESH</div>🏆</div></div>
-                <div class="col-6 col-md-4 mb-4"><div class="hof-card"><div class="hof-label">MISTRZ ASPIRE</div><div class="hof-name">OGARNIJ SIĘ FC</div>🏆</div></div>
-                <div class="col-6 col-md-4 mb-4"><div class="hof-card"><div class="hof-label">KRÓL ELITE (S1)</div><div class="hof-name">ADAM WINNICKI</div><div class="hof-label" style="margin-top:2px;">KASZTELANKI</div><div class="hof-stat">41 GOLI ⚽</div></div></div>
-                <div class="col-6 col-md-4 mb-4"><div class="hof-card"><div class="hof-label">KRÓL CHALLENGE (S1)</div><div class="hof-name">PATRYK KLINKUSZ</div><div class="hof-label" style="margin-top:2px;">ZKS ZAGÓRZAK RUMIA</div><div class="hof-stat">39 GOLI ⚽</div></div></div>
-                <div class="col-6 col-md-4 mb-4"><div class="hof-card"><div class="hof-label">KRÓL ASPIRE (S1)</div><div class="hof-name">ARTUR ELIASZ</div><div class="hof-label" style="margin-top:2px;">FC GOTENHOF</div><div class="hof-stat">48 GOLI ⚽</div></div></div>
-            </div>
-        </div>
-
-        <!-- SEZON 0 -->
-        <div class="hof-tab-content" id="hof-s0">
-            <div class="row justify-content-center">
-                <div class="col-6 col-md-3 mb-4"><div class="hof-card gold"><div class="hof-label">MISTRZ ELITE</div><div class="hof-name">KASZTELANKI</div></div></div>
-                <div class="col-6 col-md-3 mb-4"><div class="hof-card"><div class="hof-label">MISTRZ CHALLENGE</div><div class="hof-name">KURNIK TUCHOMEK</div></div></div>
-                <div class="col-6 col-md-3 mb-4"><div class="hof-card"><div class="hof-label">MISTRZ ASPIRE</div><div class="hof-name">MISTRZOVIA GDYNIA A</div></div></div>
-                <div class="col-6 col-md-3 mb-4"><div class="hof-card"><div class="hof-label">MISTRZ AGGRESSIVE</div><div class="hof-name">ZKS ZAGÓRZAK RUMIA</div></div></div>
-                <div class="col-6 col-md-4 mb-4"><div class="hof-card"><div class="hof-label">KRÓL ELITE (S0)</div><div class="hof-name">OLIVIER PLESKACZ</div><div class="hof-label" style="margin-top:2px;">CZARODZIEJSKIE LISY</div><div class="hof-stat">38 GOLI ⚽</div></div></div>
-                <div class="col-6 col-md-4 mb-4"><div class="hof-card"><div class="hof-label">KRÓL CHALLENGE (S0)</div><div class="hof-name">MICHAŁ SKOCZEK</div><div class="hof-label" style="margin-top:2px;">WPW WICZLINO</div><div class="hof-stat">44 GOLE ⚽</div></div></div>
-            </div>
-        </div>
-    </div>
+<section class="section">
+  <div class="container text-center">
+    <div class="section-head"><h2 class="hof-title">Hall of Fame</h2></div>
+    <div id="hof"><p class="loading">Ładowanie</p></div>
+    <a class="btn btn--ghost mt-4" href="historia.html">Pełna historia ligi <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  </div>
 </section>
 
-<section class="partners-section">
-    <div class="container">
-        <h2 style="font-size: 2rem; color: #fff;">PARTNERZY I SPONSORZY</h2>
-        
-        <div class="partner-wrapper">
-            <a href="https://pl.holy.com/" class="partner-card" target="_blank" rel="noopener noreferrer">
-                <div class="partner-logo">
-                    <span style="font-family: 'Bebas Neue'; font-size: 1.5rem; color: #fff;">HOLY</span>
-                </div>
-            </a>
-
-            <a href="https://www.majesticsport.pl/" class="partner-card" target="_blank" rel="noopener noreferrer">
-                <div class="partner-logo">
-                    <span style="font-family: 'Bebas Neue'; font-size: 1.5rem; color: #fff;">MAJESTIC SPORT</span>
-                </div>
-            </a>
-        </div>
-
-        <div class="join-partners">
-            CHCIAŁBYŚ WSPOMÓC LIGĘ? <a href="mailto:gdyniafootballleague@gmail.com">NAPISZ DO NAS</a>
-        </div>
+<section class="section section--alt">
+  <div class="container text-center">
+    <div class="section-head"><h2>Partnerzy i sponsorzy</h2></div>
+    <div class="partners">
+      <!-- Logo: zamień tekst na <img src="assets/images/partners/holy.svg" alt="HOLY"> -->
+      <a class="partner" href="https://pl.holy.com/" target="_blank" rel="noopener noreferrer">HOLY</a>
+      <a class="partner" href="https://www.majesticsport.pl/" target="_blank" rel="noopener noreferrer">MAJESTIC SPORT</a>
     </div>
+    <p class="muted mt-3">Chciałbyś wspomóc ligę? <a href="mailto:gdyniafootballleague@gmail.com">Napisz do nas</a></p>
+  </div>
 </section>
 
-<footer class="footer">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-4 col-md-6 mb-4">
-                <h5>GDYNIA FOOTBALL LEAGUE</h5>
-                <p>Największa amatorska liga piłkarska w Gdyni. Tworzymy przestrzeń dla pasjonatów futbolu, łącząc sportową rywalizację z profesjonalną oprawą medialną.</p>
-                <p style="color: #444;">📍 Gdynia, Polska</p>
-                <a href="https://buycoffee.to/gfl" target="_blank" rel="noopener"><img src="https://buycoffee.to/static/img/share/share-button-dark.png" style="width: 146px; height: 38px" alt="Postaw kawę dla Gdynia Football League na buycoffee.to"></a>
-            </div>
-            <div class="col-lg-4 col-md-6 mb-4">
-                <h5>NA SKRÓTY</h5>
-                <ul class="footer-links">
-                    <li><a href="index.html">Strona Główna</a></li>
-                    <li><a href="aktualnosci.html">Aktualności</a></li>
-                    <li><a href="historia.html">Historia Ligi</a></li>
-                    <li><a href="regulamin.html">Regulamin Ligi</a></li>
-                    <li><a href="onas.html">O Nas</a></li>
-                    <li><a href="druzyny.html">Drużyny</a></li>
-                    <li><a href="boiska.html">Terminarz Boisk</a></li>
-                    <li><a href="zapisy.html">Zapisy</a></li>
-                </ul>
-            </div>
-            <div class="col-lg-4 col-md-12">
-                <h5>ŚLEDŹ NAS</h5>
-                <div class="d-flex flex-column align-items-start">
-                    <a href="https://www.facebook.com/profile.php?id=61577475248674" target="_blank" rel="noopener" class="social-btn">OBSERWUJ NA FACEBOOKU ↗</a>
-                    <a href="https://www.instagram.com/gdyniafl/" target="_blank" rel="noopener" class="social-btn">OBSERWUJ NA INSTAGRAMIE ↗</a>
-                    <a href="https://www.tiktok.com/@gdyniafl" target="_blank" rel="noopener" class="social-btn">OBSERWUJ NA TIKTOK ↗</a>
-                    <a href="mailto:gdyniafootballleague@gmail.com" class="social-btn btn-contact">WSPÓŁPRACA / KONTAKT ✉</a>
-                </div>
-            </div>
-        </div>
-        <div class="copyright-row">
-            &copy; 2026 Gdynia Football League. Wszystkie prawa zastrzeżone.<br>
-            Design & Code: Ezi
-        </div>
-    </div>
-</footer>
+<dialog class="dialog dialog--sm" id="prediction" aria-labelledby="pred-title" closedby="any">
+  <div class="dialog__head">
+    <h2 id="pred-title">Symulacja szans</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Zamknij"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="dialog__body">
+    <p class="muted text-center" style="margin-bottom:20px">Szanse wyliczone na podstawie obecnej formy i pozycji w tabeli</p>
+    <div class="pred-teams"><span id="pred-team-a" class="is-blue">Gospodarz</span><span class="muted">VS</span><span id="pred-team-b" class="is-gold">Gość</span></div>
+    <div class="pred-bar" role="img" aria-labelledby="pred-verdict"><div id="pred-a" class="pred-home" style="width:50%"></div><div id="pred-b" class="pred-away" style="width:50%"></div></div>
+    <p class="pred-verdict" id="pred-verdict" aria-live="polite"></p>
+  </div>
+</dialog>
+</main>
 
-<div class="modal fade" id="predictionModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content" style="background: #0a0a0a; border: 1px solid #333; color: #fff; border-radius: 15px;">
-            <div class="modal-header" style="border-bottom: 1px solid #222;">
-                <h5 class="modal-title" style="font-family: 'Bebas Neue'; font-size: 1.8rem; color: #fff;">
-                    📊 SYMULACJA SZANS (ALGORYTM GFL)
-                </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body text-center" style="padding: 30px 20px;">
-                <p style="color: #888; font-size: 0.85rem; margin-bottom: 25px;">SZANSE WYLICZONE NA PODSTAWIE OBECNEJ FORMY I POZYCJI W TABELI</p>
-                
-                <div class="pred-wrapper">
-                    <div class="pred-team-labels">
-                        <span id="predTeamA" style="color: #44b1ff; width: 45%; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">GOSPODARZ</span>
-                        <span style="color: #555; width: 10%;">VS</span>
-                        <span id="predTeamB" style="color: #ffc107; width: 45%; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">GOŚĆ</span>
-                    </div>
-                    
-                    <div class="pred-bar-container">
-                        <div id="predBarA" class="pred-bar-home" style="width: 50%;">50%</div>
-                        <div id="predBarB" class="pred-bar-away" style="width: 50%;">50%</div>
-                    </div>
-                </div>
-                
-                <p id="predVerdict" style="margin-top: 25px; font-weight: bold; color: #fff; letter-spacing: 1px;"></p>
-            </div>
-        </div>
-    </div>
-</div>
-
-<script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
-<script src="assets/gfl/config.js"></script>
-<script src="assets/gfl/gfl.js"></script>
-<script src="assets/gfl/archiwum.js"></script>
-<script src="assets/gfl/start.js"></script>
-<script>
-    function playAudio() { new Audio('assets/zapowiedz.mp3').play().catch(() => alert("Błąd audio.")); }
-
-    function scrollMatches(amount) {
-        document.getElementById('match-center-wrapper').scrollBy({ left: amount, behavior: 'smooth' });
-    }
-
-    function switchHofTab(seasonId, btn) {
-        document.querySelectorAll('.hof-tab-content').forEach(c => c.classList.remove('active'));
-        document.querySelectorAll('.hof-tab-btn').forEach(b => b.classList.remove('active'));
-        const target = document.getElementById('hof-' + seasonId);
-        if (target) target.classList.add('active');
-        if (btn) btn.classList.add('active');
-    }
-
-    /* ===== PRZEŁĄCZNIK: przerwa międzysezonowa / aktualna kolejka =====
-       Data startu ustawiana w assets/gfl/config.js (SEASON_START) */
-    const SEASON_LIVE = GFL.isLive();
-    const currentSeason = GFL.seasons()[0];
-    document.getElementById('hero-status').textContent = SEASON_LIVE
-        ? '⚽ ' + currentSeason.label + ' W TRAKCIE'
-        : '🏆 TRWAJĄ ZAPISY DO SEZONU III • START: MARZEC/KWIECIEŃ 2027';
-    document.getElementById('live-round').style.display = SEASON_LIVE ? '' : 'none';
-    document.getElementById('off-season').style.display = SEASON_LIVE ? 'none' : '';
-
-    // Punkty drużyn liczone w tle – do symulacji szans
-    const leagueStandings = {};
-
-    async function loadMatches() {
-        const wrapper = document.getElementById('match-center-wrapper');
-        const today = new Date();
-        const pad = n => String(n).padStart(2, '0');
-        const todayString = `${pad(today.getDate())}.${pad(today.getMonth() + 1)}.${today.getFullYear()}`;
-        const esc = GFL.esc;
-        let html = '';
-        try {
-            for (const lg of GFL.LEAGUES) {
-                const name = GFL.LEAGUE_NAMES[lg];
-                const rows = await GFL.load(currentSeason, lg, 'mecze');
-                leagueStandings[name] = GFL.teamStatsFromMatches(rows);
-
-                rows.slice(1).forEach(col => {
-                    if (col.length < 6 || !col[0] || !col[1]) return;
-                    const deadline = new Date(col[4]);
-                    if (isNaN(deadline)) return;
-                    deadline.setHours(23, 59, 59);
-                    const diff = (deadline - today) / (1000 * 3600 * 24);
-                    if (diff < 0 || diff > 14) return;
-
-                    const rawDate = col[6] || '';
-                    const live = rawDate.includes(todayString) ? '<span class="live-dot"></span>' : '';
-                    html += `
-                    <div class="match-card" role="button" tabindex="0" data-league="${name}" data-a="${esc(col[0])}" data-b="${esc(col[1])}">
-                        <div class="league-tag">${live} ${name} | KOLEJKA ${esc(col[5])}</div>
-                        <div class="team-row"><span>${esc(col[0])}</span><span class="score-box">${esc(col[2]) || '-'}</span></div>
-                        <div class="team-row"><span>${esc(col[1])}</span><span class="score-box">${esc(col[3]) || '-'}</span></div>
-                        <div class="match-info"><span>${esc(rawDate)} | <b>${esc(col[7] || '')}</b></span></div>
-                    </div>`;
-                });
-            }
-            wrapper.innerHTML = html || '<div style="padding:20px;">Brak meczów w najbliższym terminie.</div>';
-        } catch (e) {
-            console.error(e);
-            wrapper.innerHTML = "<div style='padding:20px;'>Błąd ładowania terminarza.</div>";
-        }
-    }
-
-    document.addEventListener('click', e => {
-        const card = e.target.closest('.match-card[data-a]');
-        if (card) showPrediction(card.dataset.league, card.dataset.a, card.dataset.b);
-    });
-
-    function showPrediction(league, teamA, teamB) {
-        const st = leagueStandings[league] || {};
-        const ptsA = (st[GFL.norm(teamA)] || {}).pkt || 0;
-        const ptsB = (st[GFL.norm(teamB)] || {}).pkt || 0;
-        const magicA = ptsA + 10, magicB = ptsB + 10;
-        const pctA = Math.round((magicA / (magicA + magicB)) * 100);
-        const pctB = 100 - pctA;
-
-        let verdict = "ZAPOWIADA SIĘ NIEZWYKLE WYRÓWNANE STARCIE!";
-        if (pctA > 60) verdict = "ZDECYDOWANYM FAWORYTEM JEST " + teamA;
-        if (pctB > 60) verdict = "ZDECYDOWANYM FAWORYTEM JEST " + teamB;
-
-        const $ = id => document.getElementById(id);
-        $('predTeamA').textContent = teamA;
-        $('predTeamB').textContent = teamB;
-        $('predBarA').style.width = '50%'; $('predBarB').style.width = '50%';
-        $('predBarA').textContent = ''; $('predBarB').textContent = ''; $('predVerdict').textContent = '';
-
-        (window._predModal = window._predModal || new bootstrap.Modal($('predictionModal'))).show();
-
-        setTimeout(() => {
-            $('predBarA').style.width = pctA + '%'; $('predBarB').style.width = pctB + '%';
-            $('predBarA').textContent = pctA + '%'; $('predBarB').textContent = pctB + '%';
-            $('predVerdict').textContent = verdict;
-        }, 400);
-    }
-
-    async function loadTopScorers() {
-        const container = document.getElementById('scorers-container');
-        const esc = GFL.esc;
-        const sub = document.getElementById('scorers-season');
-        if (sub) sub.textContent = currentSeason.label + (SEASON_LIVE ? '' : ' • KLASYFIKACJA KOŃCOWA');
-        try {
-            const rows = await GFL.load(currentSeason, null, 'strzelcy');
-            const players = [];
-            let lastLeague = '';
-            rows.slice(1).forEach(col => {
-                if (col[0] && col[0] !== '-' && col[0].toUpperCase() !== 'LIGA') lastLeague = col[0].toUpperCase();
-                if (lastLeague && col[1] && col[1] !== '-' && parseInt(col[3]) > 0) {
-                    players.push({ league: lastLeague, name: col[1], team: col[2], goals: parseInt(col[3]) });
-                }
-            });
-
-            container.innerHTML = ['ELITE', 'CHALLENGE', 'ASPIRE'].map(liga => {
-                const top3 = players.filter(p => p.league.includes(liga)).sort((a, b) => b.goals - a.goals).slice(0, 3);
-                return `
-                <div class="col-lg-4">
-                    <div class="league-column">
-                        <h3 class="league-header">${liga} LEAGUE</h3>
-                        <div class="scorers-list">
-                            ${top3.map((p, i) => `
-                                <div class="scorer-item ${i === 0 ? 'leader-highlight' : ''}">
-                                    <div class="scorer-info">
-                                        <span class="scorer-name">${i === 0 ? '👑 ' : ''}${esc(p.name)}</span>
-                                        <span class="scorer-team">${esc(p.team)}</span>
-                                    </div>
-                                    <div class="scorer-count">${p.goals}</div>
-                                </div>`).join('')}
-                            ${top3.length === 0 ? '<p class="text-center" style="color: #444; margin-top: 20px;">Czekamy na pierwsze bramki...</p>' : ''}
-                        </div>
-                    </div>
-                </div>`;
-            }).join('');
-        } catch (e) {
-            console.error(e);
-            container.innerHTML = '<p class="text-center">Błąd połączenia z rankingiem.</p>';
-        }
-    }
-
-    if (SEASON_LIVE) loadMatches();
-    loadTopScorers();
-
-    const counters = document.querySelectorAll('.counter');
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (!entry.isIntersecting) return;
-            const updateCount = (counter) => {
-                const target = +counter.getAttribute('data-target');
-                const count = +counter.innerText;
-                if (count < target) {
-                    counter.innerText = Math.ceil(count + target / 50);
-                    setTimeout(() => updateCount(counter), 30);
-                } else counter.innerText = target;
-            };
-            updateCount(entry.target);
-            observer.unobserve(entry.target);
-        });
-    }, { threshold: 0.5 });
-    counters.forEach(c => observer.observe(c));
-</script>
-
+<gfl-footer></gfl-footer>
 </body>
 </html>

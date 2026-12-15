@@ -1,206 +1,63 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-    <meta charset="UTF-8">
-    <title>Profile Drużyn | Gdynia Football League</title>
-    <meta name="description" content="Drużyny Gdynia Football League – statystyki, strzelcy, forma i historia drużyn.">
-    <meta property="og:title" content="Drużyny – Gdynia Football League">
-    <meta property="og:description" content="Drużyny Gdynia Football League – statystyki, strzelcy, forma i historia drużyn.">
-    <meta property="og:image" content="https://gdyniafl.pl/assets/images/og-gfl.jpg">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta property="og:type" content="website">
-    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
-    <link rel="shortcut icon" href="assets/images/logo-gfl.png-160x160.png" type="image/x-icon">
-    <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/gfl/gfl.css">
-    <style>
-        h1, h2, h5, .nav-link, .table-title { font-family: 'Bebas Neue', sans-serif !important; text-transform: uppercase; letter-spacing: 1px; }
-        .navbar-nav { display: flex !important; align-items: center !important; }
-        .nav-link { color: #fff !important; font-size: 1.1rem !important; transition: 0.3s; }
-
-        .page-header { padding: 140px 0 40px 0; text-align: center; background: #0a0a0a; border-bottom: 1px solid #222; }
-
-        .stats-section { padding: 40px 0 80px 0; }
-        .gfl-tabs { border-bottom: 2px solid #222; margin-bottom: 40px; justify-content: center; border-radius: 0; }
-        .gfl-tabs .nav-link { color: #666 !important; font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; border: none; padding: 15px 30px; background: transparent; transition: 0.3s; letter-spacing: 1px; }
-        .gfl-tabs .nav-link:hover { color: #fff !important; }
-        .gfl-tabs .nav-link.active { color: #44b1ff !important; border-bottom: 3px solid #44b1ff; background: transparent; }
-
-        .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; }
-        
-        .team-btn { 
-            position: relative; background-color: #080808; border: 1px solid #222; border-radius: 10px; 
-            padding: 15px; min-height: 110px; display: flex; align-items: center; justify-content: center;
-            text-align: center; color: #fff; font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; 
-            cursor: pointer; transition: all 0.3s; letter-spacing: 1px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-            background-size: cover; background-position: center; background-repeat: no-repeat;
-            overflow: hidden; z-index: 1; text-shadow: 2px 2px 6px rgba(0,0,0,1), -2px -2px 6px rgba(0,0,0,1), 0px 0px 20px rgba(0,0,0,0.9);
-        }
-        .team-btn::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.55); z-index: -1; transition: all 0.3s; }
-        .team-btn:hover { border-color: #44b1ff; color: #44b1ff; transform: translateY(-3px); box-shadow: 0 6px 15px rgba(68, 177, 255, 0.2); }
-        .team-btn:hover::before { background: rgba(0, 0, 0, 0.25); }
-
-        .modal-content { background-color: #0a0a0a; border: 1px solid #333; border-radius: 15px; }
-        .modal-header { border-bottom: 1px solid #222; padding: 20px 30px; }
-        .modal-title { color: #44b1ff; font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; margin: 0; letter-spacing: 1px; }
-        .modal-body { padding: 30px; }
-        .btn-close-white { filter: invert(1) grayscale(100%) brightness(200%); }
-
-        .stat-box-profile { text-align: center; background: #111; border: 1px solid #222; padding: 15px 10px; border-radius: 10px; height: 100%; }
-        .stat-label-profile { color: #666; font-size: 0.75rem; text-transform: uppercase; font-weight: bold; letter-spacing: 1px; margin-bottom: 5px; }
-        .stat-value-profile { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; color: #fff; line-height: 1; }
-        
-        /* NOWE STYLE DLA FORMY ZESPOŁU */
-        .form-section { background: #111; border: 1px solid #222; border-radius: 10px; padding: 15px; margin-top: 15px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
-        .form-label { color: #666; font-size: 0.85rem; text-transform: uppercase; font-weight: bold; letter-spacing: 1px; margin: 0; }
-        .form-container { display: flex; gap: 8px; }
-        .form-badge { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 0.85rem; font-weight: bold; color: #fff; font-family: -apple-system, sans-serif; box-shadow: 0 2px 5px rgba(0,0,0,0.5); }
-        .f-Z { background-color: #28a745; } /* Zielony */
-        .f-R { background-color: #ffc107; color: #000; } /* Żółty */
-        .f-P { background-color: #dc3545; } /* Czerwony */
-
-        .scorers-title { color: #44b1ff; font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; border-bottom: 1px solid #222; padding-bottom: 10px; margin: 30px 0 15px 0; letter-spacing: 1px; }
-        .scorers-table { width: 100%; color: #fff; }
-        .scorers-table td { padding: 10px 5px; border-bottom: 1px solid #1a1a1a; vertical-align: middle; }
-        .scorers-table .s-num { color: #666; width: 30px; font-weight: bold; font-size: 0.9rem; }
-        .scorers-table .s-name { font-size: 1.05rem; }
-        .scorers-table .s-goals { text-align: right; color: #44b1ff; font-weight: bold; font-size: 1.1rem; }
-
-        .footer { background-color: #050505; border-top: 1px solid #222; padding: 60px 0 30px 0; color: #888; font-size: 0.9rem; margin-top: 40px; }
-        .footer h5 { color: #fff; margin-bottom: 20px; }
-
-        @media (max-width: 991px) {
-            .navbar-nav { flex-direction: column !important; background: #000; padding: 20px; width: 100%; position: absolute; top: 100%; left: 0; display: none; }
-            
-            .nav-item { margin: 10px 0 !important; margin-left: 0 !important; }
-            .team-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-            .team-btn { font-size: 1.3rem; min-height: 100px; padding: 10px; border-radius: 8px; }
-            .stat-value-profile { font-size: 1.8rem; }
-            .form-section { justify-content: center; }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Drużyny | Gdynia Football League</title>
+  <meta name="description" content="Drużyny Gdynia Football League – statystyki, strzelcy, forma i historia drużyn.">
+  <link rel="canonical" href="https://gdyniafl.pl/druzyny.html">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Gdynia Football League">
+  <meta property="og:locale" content="pl_PL">
+  <meta property="og:url" content="https://gdyniafl.pl/druzyny.html">
+  <meta property="og:title" content="Drużyny – Gdynia Football League">
+  <meta property="og:description" content="Drużyny Gdynia Football League – statystyki, strzelcy, forma i historia drużyn.">
+  <meta property="og:image" content="https://gdyniafl.pl/assets/images/og-gfl.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/images/logo-gfl.png-160x160.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/images/logo-gfl.png-160x160.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="assets/fonts/BebasNeue-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/gfl/gfl.css">
+  <script type="module" src="assets/gfl/layout.js"></script>
+  <script type="module" src="assets/gfl/druzyny.js"></script>
+  <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*.html"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
+<gfl-header></gfl-header>
 
-<nav class="navbar navbar-expand-lg fixed-top">
-    <div class="container">
-        <a class="navbar-brand" href="index.html"><img src="assets/images/logo-gfl.png-160x160.png" alt="GFL"></a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#gflNav" aria-label="Menu">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse justify-content-end" id="gflNav">
-            <ul class="navbar-nav">
-                <li class="nav-item"><a class="nav-link" href="aktualnosci.html">Aktualności</a></li>
-                <li class="nav-item"><a class="nav-link" href="onas.html">O nas</a></li>
-                <li class="nav-item"><a class="nav-link" href="druzyny.html">Drużyny</a></li>
-                
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" id="rozDrop" data-bs-toggle="dropdown">Rozgrywki</a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="elite.html">Elite League</a></li>
-                        <li><a class="dropdown-item" href="challenge.html">Challenge League</a></li>
-                        <li><a class="dropdown-item" href="aspire.html">Aspire League</a></li>
-                    </ul>
-                </li>
-                <li class="nav-item"><a class="nav-link" href="boiska.html">Terminarz Boisk</a></li>
-                <li class="nav-item"><a class="nav-link" href="regulamin.html">Regulamin</a></li>
-                <li class="nav-item">
-                    <a class="nav-link" href="zapisy.html" style="border: 1px solid #44b1ff; padding: 5px 15px !important; border-radius: 5px; color: #44b1ff !important;">
-                        Zapisy
-                    </a>
-                </li>
-        </ul>
-        </div>
-    </div>
-</nav>
+<main id="main">
+<header class="page-hero">
+  <div class="container">
+    <h1>Wybierz drużynę</h1>
+    <p id="season-subtitle">Kliknij, aby zobaczyć statystyki</p>
+    <nav class="season-switch" id="season-switch" aria-label="Wybór sezonu"></nav>
+  </div>
+</header>
 
-<section class="page-header">
-    <div class="container">
-        <h1 class="display-1">WYBIERZ DRUŻYNĘ</h1>
-        <p id="season-subtitle" style="color: #44b1ff; letter-spacing: 2px;">KLIKNIJ, ABY ZOBACZYĆ SZCZEGÓŁOWE STATYSTYKI</p>
-        <div class="season-switch" id="season-switch"></div>
-    </div>
+<section class="section">
+  <div class="container">
+    <div class="tabs" role="tablist" id="league-tabs" aria-label="Wybór ligi"></div>
+    <div id="league-panels"><p class="loading">Ładowanie</p></div>
+  </div>
 </section>
 
-<section class="stats-section">
-    <div class="container">
-        <ul class="nav nav-tabs gfl-tabs" id="leagueTabs" role="tablist">
-            <li class="nav-item" role="presentation"><button class="nav-link active" id="elite-tab" data-bs-toggle="tab" data-bs-target="#elite" type="button" role="tab">ELITE LEAGUE</button></li>
-            <li class="nav-item" role="presentation"><button class="nav-link" id="challenge-tab" data-bs-toggle="tab" data-bs-target="#challenge" type="button" role="tab">CHALLENGE LEAGUE</button></li>
-            <li class="nav-item" role="presentation"><button class="nav-link" id="aspire-tab" data-bs-toggle="tab" data-bs-target="#aspire" type="button" role="tab">ASPIRE LEAGUE</button></li>
-        </ul>
+<dialog class="dialog" id="team-dialog" aria-labelledby="team-name" closedby="any">
+  <div class="dialog__head">
+    <div class="dialog__title"><img id="team-crest" class="crest" src="assets/images/logo-gfl.png-160x160.png" alt="" width="52" height="52"><h2 id="team-name">Drużyna</h2></div>
+    <button type="button" class="icon-btn" data-close aria-label="Zamknij"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="dialog__body">
+    <div class="tabs" role="tablist" id="team-tabs" aria-label="Widok profilu"></div>
+    <div id="team-view" role="tabpanel" aria-live="polite"></div>
+  </div>
+</dialog>
+</main>
 
-        <div class="tab-content" id="leagueTabsContent">
-            <div class="tab-pane fade show active" id="elite" role="tabpanel">
-                <div id="elite-data" class="team-grid"><div class="text-center w-100 p-5">Ładowanie drużyn...</div></div>
-            </div>
-            <div class="tab-pane fade" id="challenge" role="tabpanel">
-                <div id="challenge-data" class="team-grid"><div class="text-center w-100 p-5">Ładowanie drużyn...</div></div>
-            </div>
-            <div class="tab-pane fade" id="aspire" role="tabpanel">
-                <div id="aspire-data" class="team-grid"><div class="text-center w-100 p-5">Ładowanie drużyn...</div></div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<div class="modal fade" id="teamModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="modalTeamName">NAZWA DRUŻYNY</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Zamknij"></button>
-            </div>
-            <div class="modal-body" id="modalTeamBody">
-                </div>
-        </div>
-    </div>
-</div>
-
-<footer class="footer">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-4 col-md-6 mb-4">
-                <h5>GDYNIA FOOTBALL LEAGUE</h5>
-                <p>Największa amatorska liga piłkarska w Gdyni. Tworzymy przestrzeń dla pasjonatów futbolu, łącząc sportową rywalizację z profesjonalną oprawą medialną.</p>
-                <p style="color: #444;">📍 Gdynia, Polska</p>
-                <a href="https://buycoffee.to/gfl" target="_blank" rel="noopener"><img src="https://buycoffee.to/static/img/share/share-button-dark.png" style="width: 146px; height: 38px" alt="Postaw kawę dla Gdynia Football League na buycoffee.to"></a>
-            </div>
-            <div class="col-lg-4 col-md-6 mb-4">
-                <h5>NA SKRÓTY</h5>
-                <ul class="footer-links">
-                    <li><a href="index.html">Strona Główna</a></li>
-                    <li><a href="aktualnosci.html">Aktualności</a></li>
-                    <li><a href="historia.html">Historia Ligi</a></li>
-                    <li><a href="regulamin.html">Regulamin Ligi</a></li>
-                    <li><a href="onas.html">O Nas</a></li>
-                    <li><a href="druzyny.html">Drużyny</a></li>
-                    <li><a href="boiska.html">Terminarz Boisk</a></li>
-                    <li><a href="zapisy.html">Zapisy</a></li>
-                </ul>
-            </div>
-            <div class="col-lg-4 col-md-12">
-                <h5>ŚLEDŹ NAS</h5>
-                 <div class="d-flex flex-column align-items-start">
-                    <a href="https://www.facebook.com/profile.php?id=61577475248674" target="_blank" rel="noopener" class="social-btn">OBSERWUJ NA FACEBOOKU ↗</a>
-                    <a href="https://www.instagram.com/gdyniafl/" target="_blank" rel="noopener" class="social-btn">OBSERWUJ NA INSTAGRAMIE ↗</a>
-                    <a href="https://www.tiktok.com/@gdyniafl" target="_blank" rel="noopener" class="social-btn">OBSERWUJ NA TIKTOK ↗</a>
-                    <a href="mailto:gdyniafootballleague@gmail.com" class="social-btn btn-contact">WSPÓŁPRACA / KONTAKT ✉</a>
-                </div>
-            </div>
-        </div>
-        <div class="copyright-row">
-            &copy; 2026 Gdynia Football League. Wszystkie prawa zastrzeżone.<br>
-            Design & Code: Ezi
-        </div>
-    </div>
-</footer>
-<script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
-<script src="assets/gfl/config.js"></script>
-<script src="assets/gfl/gfl.js"></script>
-<script src="assets/gfl/druzyny.js"></script>
+<gfl-footer></gfl-footer>
 </body>
 </html>

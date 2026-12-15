@@ -1,289 +1,64 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-    <meta charset="UTF-8">
-    <title>Aktualności | Gdynia Football League</title>
-    <meta name="description" content="Aktualności Gdynia Football League – najnowsze informacje z ligi.">
-    <meta property="og:title" content="Aktualności – Gdynia Football League">
-    <meta property="og:description" content="Aktualności Gdynia Football League – najnowsze informacje z ligi.">
-    <meta property="og:image" content="https://gdyniafl.pl/assets/images/og-gfl.jpg">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta property="og:type" content="website">
-    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
-    <link rel="shortcut icon" href="assets/images/logo-gfl.png-160x160.png" type="image/x-icon">
-    <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/gfl/gfl.css">
-    <style>
-    /* --- GLOBALNE & TYPOGRAFIA --- */
-    html { overflow-y: scroll; }
-    body { background-color: #000; color: #fff; font-family: 'Inter', sans-serif; margin: 0; }
-    h1, h2, h3, h4, h5, .nav-link, .dropdown-item, .news-title { 
-        font-family: 'Bebas Neue', sans-serif !important; 
-        text-transform: uppercase; 
-        letter-spacing: 1px; 
-    }
-    .navbar-nav { display: flex !important; align-items: center !important; flex-direction: row !important; }
-    .nav-link { color: #fff !important; font-size: 1.1rem !important; text-decoration: none !important; transition: 0.3s; }
-    .dropdown-menu { background-color: #111 !important; border: 1px solid #333 !important; padding: 10px 0; }
-    .dropdown-item { color: #fff !important; font-size: 1.1rem !important; padding: 10px 20px; transition: 0.2s; }
-
-    /* --- NAGŁÓWEK PODSTRONY --- */
-    .page-header { padding: 160px 0 60px 0; text-align: center; background: radial-gradient(circle at center, #111 0%, #000 100%); border-bottom: 1px solid #222; }
-    .page-header h1 { font-size: 5rem; line-height: 1; margin: 0; }
-    .page-header p { color: #44b1ff; letter-spacing: 4px; font-size: 1rem; margin-top: 10px; }
-
-    /* --- SEKCJA NEWSÓW (KARTY) --- */
-    .news-section { padding: 80px 0 100px 0; background: #050505; }
-    
-    .news-card {
-        background: #0f0f0f;
-        border: 1px solid #222;
-        border-radius: 12px;
-        overflow: hidden;
-        height: 100%;
-        transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
-        display: flex;
-        flex-direction: column;
-    }
-
-    .news-card:hover {
-        border-color: #44b1ff;
-        transform: translateY(-10px);
-        box-shadow: 0 20px 40px rgba(68, 177, 255, 0.15);
-    }
-
-    .news-content {
-        padding: 25px;
-        display: flex;
-        flex-direction: column;
-        flex-grow: 1;
-    }
-
-    .news-title { font-size: 1.8rem; margin-bottom: 15px; line-height: 1.1; color: #fff; }
-
-    .news-desc {
-        font-size: 0.95rem;
-        color: #888;
-        line-height: 1.6;
-        margin-bottom: 25px;
-        flex-grow: 1;
-    }
-
-    .btn-details {
-        display: inline-block;
-        color: #44b1ff;
-        text-decoration: none;
-        font-family: 'Bebas Neue';
-        font-size: 1.2rem;
-        letter-spacing: 1px;
-        transition: 0.3s;
-        border-top: 1px solid #222;
-        padding-top: 15px;
-    }
-
-    .btn-details:hover { color: #fff; letter-spacing: 2px; }
-    .footer h5 { color: #fff; font-size: 1.4rem; letter-spacing: 1px; margin-bottom: 25px; }
-    .footer p { line-height: 1.6; color: #888 !important; }
-    .footer-links li { margin-bottom: 12px; }
-    .footer-links a { color: #888; text-decoration: none; transition: 0.3s; text-transform: uppercase; font-size: 0.85rem; }
-    
-    .social-btn { display: inline-block; padding: 10px 20px; margin-bottom: 12px; border: 1px solid #333; border-radius: 5px; color: #fff; text-decoration: none; font-family: 'Bebas Neue'; font-size: 1.1rem; transition: 0.3s; width: 100%; text-align: center; }
-    
-    .copyright-row { margin-top: 50px; padding-top: 25px; border-top: 1px solid #111; text-align: center; font-size: 0.8rem; }
-
-    @media (max-width: 991px) {
-        .navbar-nav { flex-direction: column !important; background: rgba(0,0,0,0.98); padding: 20px; width: 100%; position: absolute; top: 100%; left: 0; display: none; border-bottom: 1px solid #222; }
-        
-        .nav-item { margin: 10px 0 !important; margin-left: 0 !important; }
-        .page-header h1 { font-size: 3.5rem; }
-    }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Aktualności | Gdynia Football League</title>
+  <meta name="description" content="Aktualności Gdynia Football League – najnowsze informacje z ligi.">
+  <link rel="canonical" href="https://gdyniafl.pl/aktualnosci.html">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Gdynia Football League">
+  <meta property="og:locale" content="pl_PL">
+  <meta property="og:url" content="https://gdyniafl.pl/aktualnosci.html">
+  <meta property="og:title" content="Aktualności – Gdynia Football League">
+  <meta property="og:description" content="Aktualności Gdynia Football League – najnowsze informacje z ligi.">
+  <meta property="og:image" content="https://gdyniafl.pl/assets/images/og-gfl.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/images/logo-gfl.png-160x160.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/images/logo-gfl.png-160x160.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="assets/fonts/BebasNeue-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/gfl/gfl.css">
+  <script type="module" src="assets/gfl/layout.js"></script>
+  <script type="module" src="assets/gfl/aktualnosci.js"></script>
+  <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*.html"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
+<gfl-header></gfl-header>
 
-<nav class="navbar navbar-expand-lg fixed-top">
-    <div class="container">
-        <a class="navbar-brand" href="index.html"><img src="assets/images/logo-gfl.png-160x160.png" alt="GFL"></a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#gflNav" aria-label="Menu">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse justify-content-end" id="gflNav">
-            <ul class="navbar-nav">
-                <li class="nav-item"><a class="nav-link" href="aktualnosci.html" style="color: #44b1ff;">Aktualności</a></li>
-                <li class="nav-item"><a class="nav-link" href="onas.html">O nas</a></li>
-                <li class="nav-item"><a class="nav-link" href="druzyny.html">Drużyny</a></li>
-                
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" id="rozDrop" data-bs-toggle="dropdown">Rozgrywki</a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="elite.html">Elite League</a></li>
-                        <li><a class="dropdown-item" href="challenge.html">Challenge League</a></li>
-                        <li><a class="dropdown-item" href="aspire.html">Aspire League</a></li>
-                    </ul>
-                </li>
-                <li class="nav-item"><a class="nav-link" href="boiska.html">Terminarz Boisk</a></li>
-                <li class="nav-item"><a class="nav-link" href="regulamin.html">Regulamin</a></li>
-                <li class="nav-item">
-                    <a class="nav-link" href="zapisy.html" style="border: 1px solid #44b1ff; padding: 5px 15px !important; border-radius: 5px; color: #44b1ff !important;">
-                        Zapisy
-                    </a>
-                </li>
-            </ul>
-        </div>
-    </div>
-</nav>
+<main id="main">
+<header class="page-hero">
+  <div class="container">
+    <h1>Aktualności</h1>
+    <p>Bądź na bieżąco z życiem GFL</p>
+  </div>
+</header>
 
-<section class="page-header">
-    <div class="container">
-        <h1>AKTUALNOŚCI LIGOWE</h1>
-        <p>BĄDŹ NA BIEŻĄCO Z ŻYCIEM GFL</p>
-    </div>
+<section class="section">
+  <div class="container">
+    <div class="grid" style="--min:300px" id="news" aria-live="polite"><p class="loading">Łączenie z bazą GFL</p></div>
+  </div>
 </section>
 
-<section class="news-section">
-    <div class="container">
-        <div class="row g-4" id="news-container">
-            <p class="text-center w-100">Łączenie z bazą GFL...</p>
-        </div>
+<dialog class="dialog" id="news-dialog" aria-labelledby="news-title" closedby="any">
+  <div class="dialog__head">
+    <div>
+      <time id="news-date" class="display is-blue" style="font-size:1.2rem"></time>
+      <h2 id="news-title" style="color:var(--text)"></h2>
     </div>
-</section>
+    <button type="button" class="icon-btn" data-close aria-label="Zamknij"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="dialog__body">
+    <div id="news-body" class="news-body"></div>
+    <button type="button" class="btn btn--sm btn--ghost mt-3" id="news-share">Udostępnij</button>
+  </div>
+</dialog>
+</main>
 
-<footer class="footer">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-4 col-md-6 mb-4">
-                <h5>GDYNIA FOOTBALL LEAGUE</h5>
-                <p>Największa amatorska liga piłkarska w Gdyni. Tworzymy przestrzeń dla pasjonatów futbolu, łącząc sportową rywalizację z profesjonalną oprawą medialną.</p>
-                <p style="color: #444;">📍 Gdynia, Polska</p>
-                <a href="https://buycoffee.to/gfl" target="_blank" rel="noopener"><img src="https://buycoffee.to/static/img/share/share-button-dark.png" style="width: 146px; height: 38px" alt="Postaw kawę dla Gdynia Football League na buycoffee.to"></a>
-            </div>
-            <div class="col-lg-4 col-md-6 mb-4">
-                <h5>NA SKRÓTY</h5>
-                <ul class="footer-links">
-                    <li><a href="index.html">Strona Główna</a></li>
-                    <li><a href="aktualnosci.html">Aktualności</a></li>
-                    <li><a href="historia.html">Historia Ligi</a></li>
-                    <li><a href="regulamin.html">Regulamin Ligi</a></li>
-                    <li><a href="onas.html">O Nas</a></li>
-                    <li><a href="druzyny.html">Drużyny</a></li>
-                    <li><a href="boiska.html">Terminarz Boisk</a></li>
-                    <li><a href="zapisy.html">Zapisy</a></li>
-                </ul>
-            </div>
-            <div class="col-lg-4 col-md-12">
-                <h5>ŚLEDŹ NAS</h5>
-                <div class="d-flex flex-column align-items-start">
-                    <a href="https://www.facebook.com/profile.php?id=61577475248674" target="_blank" rel="noopener" class="social-btn">OBSERWUJ NA FACEBOOKU ↗</a>
-                    <a href="https://www.instagram.com/gdyniafl/" target="_blank" rel="noopener" class="social-btn">OBSERWUJ NA INSTAGRAMIE ↗</a>
-                    <a href="https://www.tiktok.com/@gdyniafl" target="_blank" rel="noopener" class="social-btn">OBSERWUJ NA TIKTOK ↗</a>
-                    <a href="mailto:gdyniafootballleague@gmail.com" class="social-btn btn-contact">WSPÓŁPRACA / KONTAKT ✉</a>
-                </div>
-            </div>
-        </div>
-        <div class="copyright-row">
-            &copy; 2026 Gdynia Football League. Wszystkie prawa zastrzeżone.<br>
-            Design & Code: Ezi
-        </div>
-    </div>
-</footer>
-
-<div class="modal fade" id="newsModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content" style="background: #0f0f0f; border: 1px solid #222; color: #fff; border-radius: 15px;">
-            <div class="modal-header" style="border-bottom: 1px solid #222; padding: 20px 25px;">
-                <div>
-                    <small id="modalDate" style="color: #44b1ff; font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; letter-spacing: 1px;"></small>
-                    <h4 class="modal-title" id="modalTitle" style="font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; color: #fff; line-height: 1.1; margin-top: 5px;"></h4>
-                </div>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close" style="align-self: flex-start; margin-top: 0;"></button>
-            </div>
-            <div class="modal-body" style="padding: 25px;">
-                <div id="modalContent" style="font-size: 1rem; color: #bbb; line-height: 1.7;"></div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
-<script src="assets/gfl/config.js"></script>
-<script src="assets/gfl/gfl.js"></script>
-
-<script>
-    const newsCsvUrl = GFL_CONFIG.LIVE.aktualnosci;
-    
-    window.newsData = [];
-
-    function parseCSV(text) {
-        const rows = text.split(/\r?\n/);
-        return rows.map(row => {
-            const parts = row.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
-            return parts.map(p => p.replace(/^"|"$/g, '').trim());
-        });
-    }
-
-    async function loadNews() {
-        try {
-            const response = await fetch(newsCsvUrl);
-            const text = await response.text();
-            const dataRows = parseCSV(text).slice(1);
-            let html = '';
-
-            dataRows.reverse().forEach((col, index) => {
-                if (col.length < 3 || col[1] === "" || !col[1]) return;
-                
-                const date = col[0];
-                const title = col[1];
-                const fullDesc = col[2];
-
-                window.newsData[index] = { date: date, title: title, desc: fullDesc };
-
-                // Skrócona wersja opisu do kafelka (bez tagów HTML, max 120 znaków)
-                let shortDesc = fullDesc.replace(/<br>/g, ' ').replace(/<[^>]*>?/gm, '');
-                if(shortDesc.length > 120) shortDesc = shortDesc.substring(0, 120) + '...';
-
-                html += `
-                    <div class="col-lg-4 col-md-6 mb-4 d-flex">
-                        <div class="news-card w-100">
-                            <div class="news-content">
-                                <span style="color: #44b1ff; font-weight: 700; font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: 1px; display: block; margin-bottom: 8px;">
-                                    ${date}
-                                </span>
-                                <h3 class="news-title" style="margin-bottom: 15px; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.2;">
-                                    ${title}
-                                </h3>
-                                
-                                <p class="news-desc" style="color: #bbb; margin-bottom: 20px;">
-                                    ${shortDesc}
-                                </p>
-                                
-                                <div class="mt-auto pt-3" style="border-top: 1px solid #222;">
-                                    <span class="btn-details" style="border: none; padding: 0; cursor: pointer;" onclick="openNewsModal(${index})">CZYTAJ WIĘCEJ &rarr;</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>`;
-            });
-            document.getElementById('news-container').innerHTML = html || '<p class="text-center w-100">Brak aktualności w bazie.</p>';
-        } catch (e) {
-            document.getElementById('news-container').innerHTML = '<p class="text-center w-100 text-danger">Błąd połączenia z bazą danych GFL.</p>';
-        }
-    }
-
-    // Funkcja otwierająca okienko Modala po kliknięciu
-    function openNewsModal(index) {
-        const news = window.newsData[index];
-        document.getElementById('modalDate').innerText = news.date;
-        document.getElementById('modalTitle').innerText = news.title;
-        document.getElementById('modalContent').innerHTML = news.desc;
-        
-        var newsModalObj = new bootstrap.Modal(document.getElementById('newsModal'));
-        newsModalObj.show();
-    }
-    
-    loadNews();
-</script>
+<gfl-footer></gfl-footer>
 </body>
 </html>

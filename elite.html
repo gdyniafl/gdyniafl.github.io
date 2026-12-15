@@ -1,150 +1,66 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-    <meta charset="UTF-8">
-    <title>Elite League | Gdynia Football League</title>
-    <meta name="description" content="Elite League – tabela i terminarz Gdynia Football League.">
-    <meta property="og:title" content="Elite League – Gdynia Football League">
-    <meta property="og:description" content="Elite League – tabela i terminarz Gdynia Football League.">
-    <meta property="og:image" content="https://gdyniafl.pl/assets/images/og-gfl.jpg">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta property="og:type" content="website">
-    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
-    <link rel="shortcut icon" href="assets/images/logo-gfl.png-160x160.png" type="image/x-icon">
-    <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/gfl/gfl.css">
-    <style>
-        h1, h2, h5, .nav-link, .table-title { font-family: 'Bebas Neue', sans-serif !important; text-transform: uppercase; letter-spacing: 1px; }
-        .navbar-nav { display: flex !important; align-items: center !important; }
-        .nav-link { color: #fff !important; font-size: 1.1rem !important; }
-
-        .page-header { padding: 140px 0 40px 0; text-align: center; background: #0a0a0a; border-bottom: 1px solid #222; }
-
-        /* --- TABELA I TERMINARZ --- */
-        .table-container-main { padding: 40px 0 30px 0; }
-        .gfl-card { background: #080808; border-radius: 20px; border: 1px solid #222; overflow: hidden; max-width: 1000px; margin: 0 auto; }
-        .table-responsive-wrapper { width: 100%; overflow-x: auto; }
-        .gfl-table { width: 100%; border-collapse: separate; border-spacing: 0; color: #fff; }
-        .gfl-table thead th { background: #000; color: #666; padding: 15px 5px; font-size: 0.9rem; border-bottom: 1px solid #222; text-align: center; }
-        .sticky-pos { position: sticky !important; left: 0; background: #080808 !important; z-index: 5; width: 35px; }
-        .sticky-team { position: sticky !important; left: 35px; background: #080808 !important; z-index: 5; text-align: left !important; min-width: 130px; border-right: 1px solid #222; }
-        .gfl-table tbody td { padding: 12px 5px; border-bottom: 1px solid #141414; text-align: center; }
-        .col-highlight { color: #44b1ff !important; font-weight: bold; font-family: 'Bebas Neue'; font-size: 1.1rem; }
-        .schedule-section { padding: 40px 0 80px 0; }
-        .accordion-item { background-color: #080808 !important; border: 1px solid #222 !important; margin-bottom: 10px; border-radius: 10px !important; overflow: hidden; }
-        .accordion-button { background-color: #0f0f0f !important; color: #fff !important; font-family: 'Bebas Neue' !important; font-size: 1.2rem; letter-spacing: 1px; box-shadow: none !important; }
-        .accordion-button:not(.collapsed) { color: #44b1ff !important; border-bottom: 1px solid #222; }
-        .accordion-button::after { filter: invert(1); }
-        .accordion-body { background-color: #050505; padding: 0; }
-        .match-row { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; border-bottom: 1px solid #111; font-size: 0.9rem; }
-        .team-name { width: 40%; font-weight: 500; }
-        .score-box { width: 20%; text-align: center; font-family: 'Bebas Neue'; font-size: 1.4rem; color: #44b1ff; line-height: 1.1; }
-        .match-details { display: block; color: #666; font-size: 0.7rem; font-family: sans-serif; margin-top: 4px; }
-        .footer h5 { color: #fff; margin-bottom: 20px; }
-
-        @media (max-width: 991px) {
-            .navbar-nav { flex-direction: column !important; background: #000; padding: 20px; width: 100%; position: absolute; top: 100%; left: 0; display: none; }
-            
-            .nav-item { margin: 10px 0 !important; margin-left: 0 !important; }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Elite League | Gdynia Football League</title>
+  <meta name="description" content="Elite League – tabela i terminarz Gdynia Football League.">
+  <link rel="canonical" href="https://gdyniafl.pl/elite.html">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Gdynia Football League">
+  <meta property="og:locale" content="pl_PL">
+  <meta property="og:url" content="https://gdyniafl.pl/elite.html">
+  <meta property="og:title" content="Elite League – Gdynia Football League">
+  <meta property="og:description" content="Elite League – tabela i terminarz Gdynia Football League.">
+  <meta property="og:image" content="https://gdyniafl.pl/assets/images/og-gfl.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/images/logo-gfl.png-160x160.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/images/logo-gfl.png-160x160.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="assets/fonts/BebasNeue-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/gfl/gfl.css">
+  <script type="module" src="assets/gfl/layout.js"></script>
+  <script type="module" src="assets/gfl/league.js"></script>
+  <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*.html"},"eagerness":"moderate"}]}</script>
 </head>
 <body data-league="elite">
+<gfl-header></gfl-header>
 
-<nav class="navbar navbar-expand-lg fixed-top">
-    <div class="container">
-        <a class="navbar-brand" href="index.html"><img src="assets/images/logo-gfl.png-160x160.png" alt="GFL"></a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#gflNav" aria-label="Menu">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse justify-content-end" id="gflNav">
-            <ul class="navbar-nav">
-                <li class="nav-item"><a class="nav-link" href="aktualnosci.html">Aktualności</a></li>
-                <li class="nav-item"><a class="nav-link" href="onas.html">O nas</a></li>
-                <li class="nav-item"><a class="nav-link" href="druzyny.html">Drużyny</a></li>
-                
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" id="rozDrop" data-bs-toggle="dropdown">Rozgrywki</a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="elite.html">Elite League</a></li>
-                        <li><a class="dropdown-item" href="challenge.html">Challenge League</a></li>
-                        <li><a class="dropdown-item" href="aspire.html">Aspire League</a></li>
-                    </ul>
-                </li>
-                <li class="nav-item"><a class="nav-link" href="boiska.html">Terminarz Boisk</a></li>
-                <li class="nav-item"><a class="nav-link" href="regulamin.html">Regulamin</a></li>
-                <li class="nav-item">
-                    <a class="nav-link" href="zapisy.html" style="border: 1px solid #44b1ff; padding: 5px 15px !important; border-radius: 5px; color: #44b1ff !important;">
-                        Zapisy
-                    </a>
-                </li>
-        </ul>
-        </div>
-    </div>
-</nav>
+<main id="main">
+<header class="page-hero">
+  <div class="container">
+    <h1>Elite League</h1>
+    <p id="league-subtitle">Tabela i terminarz</p>
+    <nav class="season-switch" id="season-switch" aria-label="Wybór sezonu"></nav>
+  </div>
+</header>
 
-<section class="page-header">
-    <div class="container">
-        <h1 class="display-1">ELITE LEAGUE</h1>
-        <p id="league-subtitle" style="color: #44b1ff; letter-spacing: 2px;">TABELA I TERMINARZ</p>
-        <div class="season-switch" id="season-switch"></div>
-    </div>
-</section>
-
-<div class="table-container-main">
-    <div class="container"><div class="gfl-card"><div class="table-responsive-wrapper">
-        <table class="gfl-table">
-            <thead><tr><th class="sticky-pos">#</th><th class="sticky-team">DRUŻYNA</th><th class="col-stat">M</th><th class="col-stat">W</th><th class="col-stat">R</th><th class="col-stat">P</th><th class="col-goals">BRAMKI</th><th class="col-pkt">PKT</th></tr></thead>
-            <tbody id="table-data"></tbody>
+<section class="section">
+  <div class="container" style="--container:1000px">
+    <div class="table-card reveal">
+      <div class="table-scroll">
+        <table class="data-table data-table--sticky">
+          <caption class="visually-hidden">Tabela ligowa</caption>
+          <thead><tr><th>#</th><th class="l">Drużyna</th><th title="Mecze">M</th><th title="Wygrane">W</th><th title="Remisy">R</th><th title="Porażki">P</th><th>Bramki</th><th>Pkt</th></tr></thead>
+          <tbody id="table-data"><tr><td colspan="8" class="loading">Ładowanie tabeli</td></tr></tbody>
         </table>
-    </div></div></div>
-</div>
-
-<section class="schedule-section">
-    <div class="container"><h2 class="text-center mb-4">PEŁNY TERMINARZ</h2><div class="accordion" id="scheduleAccordion"></div></div>
+      </div>
+    </div>
+  </div>
 </section>
 
-<footer class="footer">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-4 col-md-6 mb-4">
-                <h5>GDYNIA FOOTBALL LEAGUE</h5>
-                <p>Największa amatorska liga piłkarska w Gdyni. Tworzymy przestrzeń dla pasjonatów futbolu, łącząc sportową rywalizację z profesjonalną oprawą medialną.</p>
-                <p style="color: #444;">📍 Gdynia, Polska</p>
-                <a href="https://buycoffee.to/gfl" target="_blank" rel="noopener"><img src="https://buycoffee.to/static/img/share/share-button-dark.png" style="width: 146px; height: 38px" alt="Postaw kawę dla Gdynia Football League na buycoffee.to"></a>
-            </div>
-            <div class="col-lg-4 col-md-6 mb-4">
-                <h5>NA SKRÓTY</h5>
-                <ul class="footer-links">
-                    <li><a href="index.html">Strona Główna</a></li>
-                    <li><a href="aktualnosci.html">Aktualności</a></li>
-                    <li><a href="historia.html">Historia Ligi</a></li>
-                    <li><a href="regulamin.html">Regulamin Ligi</a></li>
-                    <li><a href="onas.html">O Nas</a></li>
-                    <li><a href="druzyny.html">Drużyny</a></li>
-                    <li><a href="boiska.html">Terminarz Boisk</a></li>
-                    <li><a href="zapisy.html">Zapisy</a></li>
-                </ul>
-            </div>
-            <div class="col-lg-4 col-md-12">
-                <h5>ŚLEDŹ NAS</h5>
-                <div class="d-flex flex-column align-items-start">
-                    <a href="https://www.facebook.com/profile.php?id=61577475248674" target="_blank" rel="noopener" class="social-btn">OBSERWUJ NA FACEBOOKU ↗</a>
-                    <a href="https://www.instagram.com/gdyniafl/" target="_blank" rel="noopener" class="social-btn">OBSERWUJ NA INSTAGRAMIE ↗</a>
-                    <a href="https://www.tiktok.com/@gdyniafl" target="_blank" rel="noopener" class="social-btn">OBSERWUJ NA TIKTOK ↗</a>
-                    <a href="mailto:gdyniafootballleague@gmail.com" class="social-btn btn-contact">WSPÓŁPRACA / KONTAKT ✉</a>
-                </div>
-            </div>
-        </div>
-        <div class="copyright-row">&copy; 2026 Gdynia Football League. Wszystkie prawa zastrzeżone.<br>Design & Code: Ezi</div>
-    </div>
-</footer>
-<script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
-<script src="assets/gfl/config.js"></script>
-<script src="assets/gfl/gfl.js"></script>
-<script src="assets/gfl/league.js"></script>
+<section class="section section--alt">
+  <div class="container" style="--container:1000px">
+    <div class="section-head"><h2>Pełny terminarz</h2></div>
+    <div class="accordion" id="schedule"><p class="loading">Ładowanie terminarza</p></div>
+  </div>
+</section>
+</main>
+
+<gfl-footer></gfl-footer>
 </body>
 </html>

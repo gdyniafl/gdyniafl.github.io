@@ -5,9 +5,11 @@
    3) aktualna kolejka + symulacja szans (gdy sezon trwa)
    4) liderzy strzelców
    5) Hall of Fame z archiwum.js
+   6) „Moja drużyna” (myteam.js)
    ===================================================================== */
 import * as GFL from './core.js';
 import { $, $$, icon, initTabs, openDialog, countUp, reduceMotion } from './ui.js';
+import { renderMyTeam } from './myteam.js';
 
 const { esc, plural, LEAGUE_NAMES: LN } = GFL;
 
@@ -212,6 +214,9 @@ async function loadHallOfFame() {
         root.innerHTML = '<p class="error">Brak danych Hall of Fame.</p>';
     }
 }
+
+/* ---------- 6. MOJA DRUŻYNA ---------- */
+renderMyTeam($('#my-team'), season);
 
 if (LIVE) loadMatches();
 loadScorers();

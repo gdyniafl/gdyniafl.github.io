@@ -33,7 +33,8 @@ const ICONS = {
     right: '<path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4"/>',
     left: '<path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2.4"/>',
     down: '<path d="m5 9 7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4"/>',
-    flag: '<path d="M5 2h2v1h12l-2.5 5L19 13H7v9H5V2Z"/>'
+    flag: '<path d="M5 2h2v1h12l-2.5 5L19 13H7v9H5V2Z"/>',
+    star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2Z"/>'
 };
 
 export function injectSprite() {

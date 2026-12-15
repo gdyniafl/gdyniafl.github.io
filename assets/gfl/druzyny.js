@@ -1,9 +1,12 @@
 /* =====================================================================
    GFL – strona DRUŻYNY: kafelki drużyn w zakładkach lig, profil w oknie
    (statystyki wybranego sezonu + historia ze wszystkich sezonów)
+   Nowe: przycisk „Obserwuj drużynę” (myteam.js) i link do profilu:
+         druzyny.html?liga=elite&druzyna=NAZWA – otwiera okno od razu.
    ===================================================================== */
 import * as GFL from './core.js';
-import { $, icon, initTabs, openDialog, transition } from './ui.js';
+import { $, $$, icon, initTabs, openDialog, transition } from './ui.js';
+import { isMyTeam, setMyTeam, clearMyTeam, EVENT } from './myteam.js';
 
 const { esc, LEAGUE_NAMES: LN } = GFL;
 const season = GFL.selectedSeason();
@@ -55,7 +58,8 @@ async function loadLeague(league) {
             avg: (matches && gz !== null) ? (gz / matches).toFixed(2) : '–',
             scorers, forma
         };
-        return `<button type="button" class="team-tile${t.withdrawn ? ' is-withdrawn' : ''}"
+        const cls = (t.withdrawn ? ' is-withdrawn' : '') + (isMyTeam(name) ? ' is-mine' : '');
+        return `<button type="button" class="team-tile${cls}"
                     data-league="${league}" data-team="${esc(name)}"${t.withdrawn ? ' title="Wycofana w trakcie sezonu"' : ''}>
                     <img class="crest" src="${esc(GFL.logo(name))}" alt="" loading="lazy">
                     <span>${esc(name)}</span>
@@ -138,12 +142,61 @@ async function historyView(team) {
     ${partial ? '<p class="note">Aggressive League (sezon 0): zachował się tylko bilans bramek, dlatego łącznie podany jest bilans.</p>' : ''}`;
 }
 
+/* ---------- „MOJA DRUŻYNA”: gwiazdka na kafelkach + przycisk w oknie ---------- */
+function markMine() {
+    $$('.team-tile[data-team]').forEach(t => t.classList.toggle('is-mine', isMyTeam(t.dataset.team)));
+}
+addEventListener(EVENT, markMine);
+
+function favButton(league, team) {
+    let box = $('#team-actions');
+    if (!box) {
+        box = document.createElement('div');
+        box.id = 'team-actions';
+        box.className = 'cluster';
+        box.style.marginBottom = '16px';
+        $('#team-tabs').before(box);
+    }
+    const paint = () => {
+        const on = isMyTeam(team);
+        box.innerHTML = `
+            <button type="button" class="btn btn--sm ${on ? 'btn--blue' : 'btn--ghost'}" data-fav aria-pressed="${on}">
+              ${icon('star')} ${on ? 'Moja drużyna' : 'Obserwuj drużynę'}
+            </button>
+            <button type="button" class="btn btn--sm btn--ghost" data-share>${icon('arrow')} Udostępnij profil</button>
+            ${on ? '<span class="note" style="margin:0">Najbliższy mecz zobaczysz na stronie głównej.</span>' : ''}`;
+    };
+    paint();
+    box.onclick = async e => {
+        if (e.target.closest('[data-fav]')) {
+            isMyTeam(team) ? clearMyTeam() : setMyTeam(team, league);
+            paint();
+        } else if (e.target.closest('[data-share]')) {
+            const url = location.href;
+            if (navigator.share) { navigator.share({ title: team + ' – Gdynia Football League', url }).catch(() => { }); return; }
+            await navigator.clipboard?.writeText(url);
+            const b = e.target.closest('[data-share]');
+            b.textContent = 'Skopiowano link ✓';
+            setTimeout(paint, 2000);
+        }
+    };
+}
+
+/* adres strony = link do profilu (można wysłać znajomym) */
+function setUrl(params) {
+    const p = new URLSearchParams(location.search);
+    Object.entries(params).forEach(([k, v]) => v === null ? p.delete(k) : p.set(k, v));
+    history.replaceState(null, '', p.size ? '?' + p : location.pathname);
+}
+
 /* ---------- PROFIL DRUŻYNY (okno) ---------- */
 function openTeam(league, team) {
     const d = data[league]?.[team];
     if (!d) return;
     $('#team-name').textContent = team;
     $('#team-crest').src = GFL.logo(team);
+    setUrl({ liga: league, druzyna: team });
+    favButton(league, team);
     $('#team-tabs').innerHTML = `
         <button type="button" role="tab" id="tt-season" aria-controls="team-view" aria-selected="true" tabindex="0">${esc(season.label)}</button>
         <button type="button" role="tab" id="tt-history" aria-controls="team-view" aria-selected="false" tabindex="-1">Historia</button>`;
@@ -161,9 +214,12 @@ function openTeam(league, team) {
     openDialog($('#team-dialog'));
 }
 
+$('#team-dialog').addEventListener('close', () => setUrl({ druzyna: null }));
+
 /* ---------- ZAKŁADKI LIG (budowane dynamicznie – Aggressive tylko w sezonie 0) ---------- */
 const leagues = await GFL.leaguesFor(season);
-const wanted = new URLSearchParams(location.search).get('liga');
+const params = new URLSearchParams(location.search);
+const wanted = params.get('liga');
 const first = leagues.includes(wanted) ? wanted : leagues[0];
 $('#league-tabs').innerHTML = leagues.map(lg => `
     <button type="button" role="tab" id="tab-${lg}" aria-controls="panel-${lg}"
@@ -174,11 +230,7 @@ $('#league-panels').innerHTML = leagues.map(lg => `
     </div>`).join('');
 initTabs($('#league-tabs'), {
     // zapamiętanie ligi w adresie – link można wysłać znajomym
-    onChange: tab => {
-        const p = new URLSearchParams(location.search);
-        p.set('liga', tab.id.replace('tab-', ''));
-        history.replaceState(null, '', '?' + p);
-    }
+    onChange: tab => setUrl({ liga: tab.id.replace('tab-', '') })
 });
 
 $('#league-panels').addEventListener('click', e => {
@@ -186,4 +238,12 @@ $('#league-panels').addEventListener('click', e => {
     if (b) openTeam(b.dataset.league, b.dataset.team);
 });
 
-leagues.forEach(loadLeague);
+await Promise.all(leagues.map(loadLeague));
+
+/* link z parametrem ?druzyna=… (np. z „Mojej drużyny” na stronie głównej) – otwórz profil */
+const wantedTeam = params.get('druzyna');
+if (wantedTeam) {
+    const key = GFL.norm(wantedTeam);
+    const lg = [first, ...leagues].find(l => Object.keys(data[l] ?? {}).some(n => GFL.norm(n) === key));
+    if (lg) openTeam(lg, Object.keys(data[lg]).find(n => GFL.norm(n) === key));
+}

@@ -71,7 +71,8 @@ export const GFL_CONFIG = {
         },
         strzelcy:    sheet(DOC_STATY, '1372879295'),
         boiska:      sheet(DOC_STATY, '1111531683'),
-        aktualnosci: sheet(DOC_STATY, '1840446675')
+        aktualnosci: sheet(DOC_STATY, '1840446675'),
+        rejestr: sheet(DOC_STATY, '1005428838')
     },
 
     /* Zmiany nazw drużyn między sezonami: 'STARA NAZWA': 'AKTUALNA NAZWA'.

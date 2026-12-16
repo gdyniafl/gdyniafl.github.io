@@ -1,6 +1,6 @@
 /* =====================================================================
    GFL – strona główna
-   1) status sezonu + wideo w tle + zapowiedź audio
+   1) status sezonu + wideo w tle
    2) odliczanie do startu (SEASON_START w config.js)
    3) aktualna kolejka + symulacja szans (gdy sezon trwa)
    4) podsumowanie ostatniej kolejki (gdy sezon trwa – rounds.js)
@@ -22,12 +22,11 @@ const OFFSEASON = {
     date: 'Planowany start rozgrywek: przełom marca i kwietnia 2027.'
 };
 const HERO_VIDEO = { mp4: 'assets/video/hero.mp4' };   // poster ustawiony w gfl.css (.hero)
-const AUDIO = 'assets/zapowiedz.mp3';
 
 const LIVE = GFL.isLive();
 const season = GFL.seasons()[0];
 
-/* ---------- 1. STATUS, WIDEO, AUDIO ---------- */
+/* ---------- 1. STATUS, WIDEO ---------- */
 $('#hero-status').textContent = LIVE ? `${season.label} w trakcie` : OFFSEASON.status;
 $('#offseason-date').textContent = OFFSEASON.date;
 $('#offseason-tile').hidden = LIVE;
@@ -45,21 +44,6 @@ $('#live-round').hidden = !LIVE;
     v.addEventListener('canplay', () => { v.classList.add('is-playing'); v.play().catch(() => {}); }, { once: true });
     v.addEventListener('error', () => v.remove(), { once: true });
     hero.prepend(v);
-})();
-
-(function audioButton() {
-    const btn = $('#audio-btn');
-    const audio = new Audio(AUDIO);
-    audio.preload = 'none';
-    const ui = (playing, label) => {
-        btn.setAttribute('aria-pressed', String(playing));
-        btn.innerHTML = `${icon(playing ? 'pause' : 'play')}<span>${label ?? (playing ? 'Pauza' : 'Odsłuchaj zapowiedź')}</span>`;
-    };
-    btn.addEventListener('click', () => {
-        if (audio.paused) audio.play().then(() => ui(true)).catch(() => ui(false, 'Nie udało się odtworzyć'));
-        else { audio.pause(); ui(false); }
-    });
-    audio.addEventListener('ended', () => { audio.currentTime = 0; ui(false); });
 })();
 
 /* ---------- 2. ODLICZANIE ---------- */

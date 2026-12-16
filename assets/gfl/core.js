@@ -7,6 +7,9 @@
    - TRYB TESTOWY SEZONU: dopisz do adresu ?test-sezonu (np. gdyniafl.pl/?test-sezonu),
      a strona do zamknięcia karty zachowuje się tak, jakby sezon już wystartował.
      Wyłączenie: ?test-sezonu=off albo zamknięcie karty.
+   - SEZONY ZAMKNIĘTE W PLIKU: { id: 'II', label: 'SEZON II', file: 'sezon-II.js' }
+     → pełne dane sezonu (tabele, terminarze, statystyki drużyn, strzelcy) czytane
+       z assets/gfl/sezony/sezon-II.js zamiast z arkuszy Google (plik tworzy eksport-sezonu.html).
    ===================================================================== */
 import { GFL_CONFIG as C } from './config.js';
 
@@ -105,6 +108,19 @@ export const fetchCSV = async url => parseCSV(await fetchText(url));
 /* Archiwum sezonów 0 i I + Hall of Fame (assets/gfl/archiwum.js) – ładowane tylko gdy potrzebne */
 export const loadArchive = () => import('./archiwum.js');
 
+/* Sezon zamknięty w pliku (assets/gfl/sezony/…) – wczytywany raz */
+const fileCache = new Map();
+export function loadSeasonFile(season) {
+    const f = String(season.file ?? '');
+    if (!/^[\w.-]+\.js$/.test(f)) return Promise.reject(new Error('Niepoprawna nazwa pliku sezonu: ' + f));
+    if (!fileCache.has(f)) {
+        const job = import('./sezony/' + f).then(m => m.default ?? m.SEZON);
+        job.catch(() => fileCache.delete(f));
+        fileCache.set(f, job);
+    }
+    return fileCache.get(f);
+}
+
 /* Pobiera dane: kind = 'mecze' | 'tabela' | 'druzyny' | 'strzelcy' */
 export async function load(season, league, kind) {
     /* Sezony archiwalne zapisane w archiwum.js (tylko tabela końcowa) */
@@ -117,6 +133,13 @@ export async function load(season, league, kind) {
             .concat(t.map((r, i) => [i + 1, r[0], r[1], r[2], r[3], r[4], v(r[5]), v(r[6]),
                 (r[8] !== undefined && r[8] !== null ? r[8] : r[5] - r[6]), r[7],
                 r[9] === 'wycofana' ? '1' : ''].map(v)));
+    }
+    /* Sezon zamknięty w pliku – pełne dane, jak z arkuszy (kopia, żeby nikt nie zmienił oryginału) */
+    if (season.file) {
+        const d = await loadSeasonFile(season);
+        const rows = kind === 'strzelcy' ? d?.strzelcy : d?.[league]?.[kind];
+        if (!Array.isArray(rows) || !rows.length) throw new Error('Brak danych: sezon ' + season.id + ' / ' + (league ?? '') + ' / ' + kind);
+        return rows.map(r => r.slice());
     }
     if (season.live) {
         return fetchCSV(kind === 'strzelcy' ? C.LIVE.strzelcy : C.LIVE[league][kind]);
@@ -132,6 +155,10 @@ export async function load(season, league, kind) {
 
 /* Ligi dostępne w danym sezonie (Aggressive tylko tam, gdzie jest w archiwum) */
 export async function leaguesFor(season) {
+    if (season.file) {
+        const d = await loadSeasonFile(season);
+        return LEAGUES.filter(lg => d?.[lg]);
+    }
     if (!season.static) return LEAGUES;
     const { GFL_ARCHIVE } = await loadArchive();
     return Object.keys(GFL_ARCHIVE[season.static] ?? {});

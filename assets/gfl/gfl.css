@@ -281,7 +281,7 @@
     .lead { color: var(--text-2); font-size: clamp(1rem, .95rem + .3vw, 1.15rem); max-width: 65ch; }
     .with-icon { display: inline-flex; align-items: center; gap: 6px; }
     .note { color: var(--muted); font-size: .8rem; margin-top: 12px; }
-    .loading { color: var(--blue); padding: 24px; text-align: center; letter-spacing: .1em; }
+      .loading { color: var(--blue); padding: 24px; text-align: center; letter-spacing: .1em; }
     .loading::after { content: '...'; display: inline-block; width: 0; animation: dots 1.2s steps(4) infinite; overflow: hidden; vertical-align: bottom; text-align: left; }
     .empty { color: var(--muted); text-align: center; padding: 32px 16px; }
     .error { color: var(--red); text-align: center; padding: 24px; }

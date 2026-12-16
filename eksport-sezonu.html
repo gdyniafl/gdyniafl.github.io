@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Eksport sezonu do pliku | GFL</title>
+  <link rel="stylesheet" href="assets/gfl/gfl.css">
+  <style>
+    .ex { max-width: 900px; margin: 0 auto; padding: 40px 16px 80px; }
+    .ex h1 { font-size: clamp(2.2rem, 1.8rem + 2vw, 3.2rem); }
+    .ex table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: .9rem; }
+    .ex th, .ex td { padding: 10px 8px; border-bottom: 1px solid var(--line, #222); text-align: left; vertical-align: top; }
+    .ex th { color: var(--muted, #9aa0aa); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; }
+    .ex .ok { color: var(--green, #2fbf71); font-weight: 700; }
+    .ex .warn { color: var(--yellow, #ffc107); font-weight: 700; }
+    .ex .bad { color: var(--red, #ff5c6c); font-weight: 700; }
+    .ex .box { background: var(--surface, #0d0e10); border: 1px solid var(--line, #222); border-radius: 16px; padding: 20px; margin-top: 20px; }
+    .ex ol li { margin: 6px 0; }
+    .ex code { background: #1a1b1f; padding: 1px 6px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+<main class="ex">
+  <h1>Eksport sezonu do pliku</h1>
+  <p class="muted">Narzędzie organizatora. Pobiera wszystkie dane sezonu z opublikowanych arkuszy i zapisuje je w jednym pliku,
+     z którego strona będzie korzystać zamiast arkuszy. Po zakończeniu usuń ten plik z serwera.</p>
+
+  <div class="box" id="status" aria-live="polite"><p class="loading">Pobieranie danych z arkuszy</p></div>
+  <div class="box" id="next" hidden></div>
+</main>
+
+<script type="module">
+import * as GFL from './assets/gfl/core.js';
+
+const { esc, LEAGUE_NAMES: LN } = GFL;
+const $ = s => document.querySelector(s);
+const id = new URLSearchParams(location.search).get('sezon') || 'II';
+const season = GFL.C.SEASONS.find(s => s.id === id);
+const KINDS = { mecze: 'Terminarz i wyniki (MECZE)', tabela: 'Tabela (WWW)', druzyny: 'Statystyki drużyn' };
+const n = v => parseInt(v) || 0;
+
+function fail(html) { $('#status').innerHTML = `<p class="bad">${html}</p>`; }
+
+if (!season) {
+    fail(`W <code>config.js</code> nie ma sezonu o id „${esc(id)}”.`);
+} else if (season.file) {
+    fail(`${esc(season.label)} jest już zamknięty w pliku <code>assets/gfl/sezony/${esc(season.file)}</code>. Nic więcej nie trzeba robić.`);
+} else if (!season.sheets) {
+    fail(`${esc(season.label)} nie ma w <code>config.js</code> linków do arkuszy (<code>sheets</code>) – nie ma czego eksportować.`);
+} else {
+    run();
+}
+
+async function run() {
+    /* 1. lista zakładek do pobrania */
+    const jobs = [];
+    for (const lg of GFL.LEAGUES) {
+        for (const kind of Object.keys(KINDS)) {
+            const url = season.sheets[lg]?.[kind];
+            if (url) jobs.push({ lg, kind, url, label: `${LN[lg]} – ${KINDS[kind]}` });
+        }
+    }
+    if (season.sheets.strzelcy) jobs.push({ lg: null, kind: 'strzelcy', url: season.sheets.strzelcy, label: 'Ranking strzelców' });
+
+    /* 2. pobranie wszystkiego */
+    await Promise.all(jobs.map(async j => {
+        try { j.rows = await GFL.fetchCSV(j.url); }
+        catch (e) { j.error = e.message; }
+    }));
+
+    /* 3. kontrola danych */
+    let errors = 0, warnings = 0;
+    const out = { meta: { sezon: season.id, nazwa: season.label, wygenerowano: new Date().toISOString() } };
+    const goals = {};   // liga → { mecze, tabela }
+
+    for (const j of jobs) {
+        if (j.error) { j.state = 'bad'; j.info = 'Błąd pobierania: ' + j.error; errors++; continue; }
+        const body = j.rows.slice(1);
+        if (!body.length) { j.state = 'bad'; j.info = 'Zakładka jest pusta – czy nie została już wyczyszczona?'; errors++; continue; }
+
+        if (j.kind === 'mecze') {
+            const m = body.filter(c => c[0] && c[1]);
+            const played = m.filter(c => c[2] !== '' && c[3] !== '' && c[2] !== undefined && c[3] !== undefined);
+            (goals[j.lg] ??= {}).mecze = played.reduce((a, c) => a + n(c[2]) + n(c[3]), 0);
+            j.info = `${m.length} meczów, rozegrane: ${played.length}, gole: ${goals[j.lg].mecze}`;
+            j.state = played.length ? 'ok' : 'warn';
+            if (!played.length) { j.info += ' – brak wyników!'; warnings++; }
+        } else if (j.kind === 'tabela') {
+            const t = GFL.tableStats(j.rows);
+            (goals[j.lg] ??= {}).tabela = t.reduce((a, r) => a + (r.gz ?? 0), 0);
+            j.info = `${t.length} drużyn, lider: ${esc(t[0]?.name ?? '–')} (${t[0]?.pkt ?? 0} pkt)`;
+            j.state = t.length >= 2 ? 'ok' : 'bad';
+            if (t.length < 2) { j.info += ' – za mało drużyn!'; errors++; }
+        } else if (j.kind === 'druzyny') {
+            const d = body.filter(c => c[0]);
+            j.info = `${d.length} drużyn`;
+            j.state = d.length ? 'ok' : 'warn';
+            if (!d.length) warnings++;
+        } else {
+            const p = body.filter(c => c[1] && c[1] !== '-' && n(c[3]) > 0);
+            j.info = `${p.length} strzelców, ${p.reduce((a, c) => a + n(c[3]), 0)} goli`;
+            j.state = p.length ? 'ok' : 'bad';
+            if (!p.length) errors++;
+        }
+
+        if (j.lg) (out[j.lg] ??= {})[j.kind] = j.rows;
+        else out.strzelcy = j.rows;
+    }
+
+    /* zgodność goli: tabela vs mecze (informacyjnie – walkowery mogą dawać różnicę) */
+    const check = GFL.LEAGUES.filter(lg => goals[lg]?.mecze !== undefined && goals[lg]?.tabela !== undefined)
+        .map(lg => goals[lg].mecze === goals[lg].tabela
+            ? `<li class="ok">${LN[lg]}: gole w tabeli i w meczach zgodne (${goals[lg].tabela})</li>`
+            : `<li class="warn">${LN[lg]}: gole w tabeli ${goals[lg].tabela}, w meczach ${goals[lg].mecze} – sprawdź (różnicę mogą dawać walkowery lub kary)</li>`);
+    warnings += check.filter(c => c.includes('class="warn"')).length;
+
+    /* 4. wynik */
+    const icon = { ok: '✓', warn: '!', bad: '✕' };
+    $('#status').innerHTML = `
+        <h2 style="font-size:1.8rem">${esc(season.label)}</h2>
+        <table>
+          <thead><tr><th></th><th>Zakładka</th><th>Wiersze</th><th>Kontrola</th></tr></thead>
+          <tbody>${jobs.map(j => `<tr>
+            <td class="${j.state}">${icon[j.state]}</td><td>${esc(j.label)}</td>
+            <td>${j.rows ? j.rows.length - 1 : '–'}</td><td class="${j.state === 'ok' ? '' : j.state}">${j.info}</td></tr>`).join('')}</tbody>
+        </table>
+        ${check.length ? `<ul class="mt-2">${check.join('')}</ul>` : ''}
+        <p class="mt-3 ${errors ? 'bad' : warnings ? 'warn' : 'ok'}">${errors
+            ? `Błędy: ${errors}. Plik nie zostanie utworzony – popraw dane w arkuszach (albo przywróć je z „Historii wersji”) i odśwież tę stronę.`
+            : warnings ? `Ostrzeżenia: ${warnings}. Sprawdź je – jeśli wszystko się zgadza, możesz pobrać plik.`
+            : 'Wszystko się zgadza.'}</p>
+        ${errors ? '' : `<button type="button" class="btn btn--primary mt-2" id="dl">Pobierz plik sezon-${esc(season.id)}.js</button>`}`;
+
+    if (errors) return;
+
+    /* 5. budowa pliku */
+    const rowsJs = (rows, ind) => '[\n' + rows.map(r => ind + '  ' + JSON.stringify(r)).join(',\n') + '\n' + ind + ']';
+    const block = (lg) => `  ${JSON.stringify(lg)}: {\n` + Object.keys(out[lg])
+        .map(k => `    ${JSON.stringify(k)}: ${rowsJs(out[lg][k], '    ')}`).join(',\n') + '\n  }';
+    const parts = [`  "meta": ${JSON.stringify(out.meta)}`,
+        ...GFL.LEAGUES.filter(lg => out[lg]).map(block)];
+    if (out.strzelcy) parts.push(`  "strzelcy": ${rowsJs(out.strzelcy, '  ')}`);
+    const stamp = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'short', timeStyle: 'short' }).format(new Date());
+    const js = `/* =====================================================================
+   GFL – ${season.label} (archiwum zamknięte w pliku)
+   Wygenerowano: ${stamp} narzędziem eksport-sezonu.html.
+   Dane w takiej samej postaci jak z arkuszy Google (wiersz 1 = nagłówki).
+   Nie edytuj ręcznie – w razie potrzeby wygeneruj plik ponownie.
+   ===================================================================== */
+export default {
+${parts.join(',\n')}
+};
+`;
+    const fileName = `sezon-${season.id}.js`;
+
+    $('#dl').addEventListener('click', () => {
+        const url = URL.createObjectURL(new Blob([js], { type: 'text/javascript;charset=utf-8' }));
+        const a = Object.assign(document.createElement('a'), { href: url, download: fileName });
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+    });
+
+    $('#next').hidden = false;
+    $('#next').innerHTML = `
+        <h2 style="font-size:1.6rem">Następne kroki</h2>
+        <ol>
+          <li>Wgraj pobrany plik na serwer do folderu <code>assets/gfl/sezony/</code> (utwórz folder, jeśli go nie ma).</li>
+          <li>Podmień <code>assets/gfl/config.js</code> na wersję z paczki – sezon ${esc(season.id)} czyta wtedy dane z pliku.</li>
+          <li>Sprawdź stronę: <a href="elite.html?sezon=${esc(season.id)}">tabela Elite</a>,
+              <a href="druzyny.html?sezon=${esc(season.id)}">drużyny</a>, <a href="historia.html">historia</a>,
+              <a href="zawodnik.html">zawodnicy</a> (Ctrl+F5).</li>
+          <li>Dopiero teraz wyczyść zakładki w arkuszach.</li>
+          <li>Usuń z serwera ten plik (<code>eksport-sezonu.html</code>).</li>
+        </ol>
+        <p class="note">Rozmiar pliku: ${(new Blob([js]).size / 1024).toFixed(0)} KB.</p>`;
+}
+</script>
+</body>
+</html>

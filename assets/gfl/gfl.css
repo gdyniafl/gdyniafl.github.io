@@ -473,6 +473,17 @@
     }
     .hero__actions { margin-top: 32px; }
 
+    /* telefon: niższy baner – spod niego wystaje kolejna sekcja („Moja drużyna”),
+       więc od razu widać, że warto przewinąć. svh = wysokość ekranu z widocznym paskiem adresu. */
+    @media (width < 768px) {
+        .hero {
+            min-height: min(72svh, 600px);
+            padding: calc(var(--header-h) + 24px) 0 40px;
+        }
+        .status-pill { margin-top: 20px; }
+        .hero__actions { margin-top: 22px; }
+    }
+
     /* ----- BENTO ----- */
     .bento { display: grid; gap: var(--gap); grid-template-columns: repeat(6, 1fr); }
     .bento > * { grid-column: span 2; }

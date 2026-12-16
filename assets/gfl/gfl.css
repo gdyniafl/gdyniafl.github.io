@@ -125,6 +125,8 @@
     .grid--hof { --min: 300px; }
     @media (width < 700px) { .grid--hof { --min: 150px; } }
     .grid--fit { grid-template-columns: repeat(auto-fit, minmax(min(var(--min, 260px), 100%), 1fr)); }
+    /* komunikaty w siatce (ładowanie / brak danych / błąd) zajmują całą szerokość i są na środku */
+    .grid > .loading, .grid > .empty, .grid > .error { grid-column: 1 / -1; }
     .stack { display: grid; gap: var(--gap); }
     .cluster { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .center { text-align: center; justify-content: center; }
@@ -211,7 +213,6 @@
         .icon { width: 22px; height: 22px; }
         &:hover { border-color: var(--blue); color: var(--blue); }
     }
-
     .icon-btn.nav-toggle { display: none; }
     @media (width < 1100px) {
         .nav-desktop { display: none; }
@@ -281,13 +282,14 @@
     .lead { color: var(--text-2); font-size: clamp(1rem, .95rem + .3vw, 1.15rem); max-width: 65ch; }
     .with-icon { display: inline-flex; align-items: center; gap: 6px; }
     .note { color: var(--muted); font-size: .8rem; margin-top: 12px; }
-         .loading { color: var(--blue); padding: 24px; text-align: center; letter-spacing: .1em; }
+
+    /* ładowanie: obracające się kółko PRZED tekstem – napis stoi w miejscu */
+    .loading { color: var(--blue); padding: 24px; text-align: center; letter-spacing: .1em; }
     .loading::before {
         content: ''; display: inline-block; width: 16px; height: 16px; margin-right: 10px; vertical-align: -3px;
         border-radius: 50%; border: 2px solid color-mix(in oklab, var(--blue) 25%, transparent); border-top-color: var(--blue);
         animation: spin .8s linear infinite;
     }
-    @keyframes spin { to { rotate: 360deg; } }
     .empty { color: var(--muted); text-align: center; padding: 32px 16px; }
     .error { color: var(--red); text-align: center; padding: 24px; }
 
@@ -535,6 +537,10 @@
         flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
     .scorer__goals { font-family: var(--font-display); font-size: 1.9rem; color: var(--blue); min-width: 2ch; text-align: right; }
 
+    /* linki do profili zawodników (strona główna, drużyny) */
+    .player-link { color: inherit; text-decoration: none; }
+    .player-link:hover { color: var(--blue); text-decoration: underline; }
+
     /* ----- HALL OF FAME / MISTRZOWIE ----- */
     .hof-title { color: var(--gold); }
     .honour {
@@ -644,33 +650,8 @@
     .coffee { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .coffee a { display: grid; justify-items: center; gap: 6px; padding: 18px 10px; border-radius: var(--radius); background: #0b3d26; border: 1px solid #145c3a; color: #fff; text-decoration: none; font-weight: 800; transition: .2s;
         img { width: 36px; height: 36px; } &:hover { transform: translateY(-3px); border-color: var(--green); color: #fff; } }
-}
 
-/* ================= NARZĘDZIA / ANIMACJE ================= */
-@layer utilities {
-    @media (width < 1100px) { .hide-mobile { display: none; } }
-    .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .mt-0 { margin-top: 0; } .mt-1 { margin-top: 8px; } .mt-2 { margin-top: 16px; } .mt-3 { margin-top: 24px; } .mt-4 { margin-top: 40px; }
-    .text-center { text-align: center; }
-    .gold { color: var(--gold); }
-
-    @keyframes fade-up { from { opacity: 0; translate: 0 10px; } }
-    @keyframes pulse { 50% { opacity: .35; } }
-    @keyframes dots { from { width: 0; } to { width: 3ch; } }
-
-    /* pojawianie się sekcji przy przewijaniu – czysty CSS (scroll-driven animations) */
-    @supports (animation-timeline: view()) {
-        @media (prefers-reduced-motion: no-preference) {
-            .reveal { animation: fade-up linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
-        }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-    }
-}
-/* ================= MOJA DRUŻYNA ================= */
-@layer pages {
+    /* ----- MOJA DRUŻYNA (strona główna + drużyny) ----- */
     .my-team-section { padding-top: clamp(32px, 4vw, 56px); padding-bottom: 0; }
     .my-team { background: radial-gradient(70% 120% at 0% 0%, color-mix(in oklab, var(--blue) 16%, transparent), transparent 60%), var(--surface); }
     .my-team__pick { display: grid; gap: 20px; align-items: end; }
@@ -696,21 +677,27 @@
     .team-tile.is-mine { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
     .team-tile.is-mine::after { content: '★'; position: absolute; top: 8px; right: 12px; color: var(--gold); }
 }
-/* ================= ZAWODNICY ================= */
-@layer pages {
-    .player-search input { width: 100%; min-height: 52px; padding: 0 20px; border-radius: 999px;
-        background: var(--surface); border: 1px solid var(--line-strong); color: var(--text); font-size: 1.05rem; }
-    .player-search input:focus-visible { border-color: var(--blue); outline: none; box-shadow: var(--glow-blue); }
-    .player-link { color: var(--text); text-decoration: none; font-weight: 600; }
-    .player-link:hover { color: var(--blue); text-decoration: underline; }
-    .player-head { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-    .player-head .crest { width: 84px; height: 84px; object-fit: contain; flex: none; }
-    .player-head h2 { font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.4rem); line-height: 1; }
-    .player-head__actions { margin-left: auto; }
-    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
-    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px;
-        background: var(--surface-2); border: 1px solid var(--line-strong); font-weight: 700; font-size: .85rem; }
-    .badge--gold { color: #ffd700; border-color: rgb(255 215 0 / .35); background: rgb(255 215 0 / .06); }
-    .badge--blue { color: var(--blue); border-color: color-mix(in oklab, var(--blue) 40%, transparent); }
-    .badge--green { color: var(--green); border-color: color-mix(in oklab, var(--green) 40%, transparent); }
+
+/* ================= NARZĘDZIA / ANIMACJE ================= */
+@layer utilities {
+    @media (width < 1100px) { .hide-mobile { display: none; } }
+    .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .mt-0 { margin-top: 0; } .mt-1 { margin-top: 8px; } .mt-2 { margin-top: 16px; } .mt-3 { margin-top: 24px; } .mt-4 { margin-top: 40px; }
+    .text-center { text-align: center; }
+    .gold { color: var(--gold); }
+
+    @keyframes fade-up { from { opacity: 0; translate: 0 10px; } }
+    @keyframes pulse { 50% { opacity: .35; } }
+    @keyframes spin { to { rotate: 360deg; } }
+
+    /* pojawianie się sekcji przy przewijaniu – czysty CSS (scroll-driven animations) */
+    @supports (animation-timeline: view()) {
+        @media (prefers-reduced-motion: no-preference) {
+            .reveal { animation: fade-up linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
 }

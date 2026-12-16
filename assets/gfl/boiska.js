@@ -1,9 +1,12 @@
 /* =====================================================================
    GFL – TERMINARZ BOISK: nadchodzące mecze pogrupowane po dniach,
-   filtry ligi i obiektu (zapamiętywane w adresie strony).
+   filtry ligi i obiektu (zapamiętywane w adresie strony),
+   „Dziś 18:00” / „Grają teraz” (live.js) i boisko na mapie (maps.js).
    ===================================================================== */
 import * as GFL from './core.js';
 import { $, $$, transition } from './ui.js';
+import { liveBadge, parseStart } from './live.js';
+import { mapLink } from './maps.js';
 
 const { esc } = GFL;
 const params = new URLSearchParams(location.search);
@@ -34,9 +37,9 @@ function render() {
         <section class="day-group">
             <h2>${esc(dayFmt.format(g[0].date))}</h2>
             ${g.map(m => `<article class="booking">
-                <span class="league">${esc(m.liga)} League</span>
+                <span class="league">${esc(m.liga)} League ${liveBadge(m.termin)}</span>
                 <span class="teams"><span>${esc(m.team1)}</span><span class="vs">VS</span><span>${esc(m.team2)}</span></span>
-                <span class="where">${esc(m.termin)}<br><b>${esc(m.boisko)}</b></span>
+                <span class="where">${esc(m.termin)}<br><b>${mapLink(m.boisko)}</b></span>
             </article>`).join('')}
         </section>`).join('') || '<p class="empty">Brak zaplanowanych spotkań dla wybranych filtrów.</p>';
     $('#count').textContent = list.length ? `${list.length} ${GFL.plural(list.length, 'mecz', 'mecze', 'meczów')}` : '';
@@ -59,7 +62,8 @@ try {
     const today = new Date(); today.setHours(0, 0, 0, 0);
     matches = rows.slice(1).filter(c => c.length >= 5).map(c => ({
         liga: c[0], termin: c[1], boisko: c[2], team1: c[3], team2: c[4], date: parseDate(c[1])
-    })).filter(m => m.date && m.date >= today).sort((a, b) => a.date - b.date);
+    })).filter(m => m.date && m.date >= today)
+        .sort((a, b) => (parseStart(a.termin)?.date ?? a.date) - (parseStart(b.termin)?.date ?? b.date));
 
     chips($('#f-liga'), [['ELITE', 'Elite'], ['CHALLENGE', 'Challenge'], ['ASPIRE', 'Aspire']], 'liga', 'Wszystkie ligi');
     chips($('#f-boisko'), [...new Set(matches.map(m => m.boisko).filter(Boolean))].sort().map(b => [b, b]), 'boisko', 'Wszystkie obiekty');

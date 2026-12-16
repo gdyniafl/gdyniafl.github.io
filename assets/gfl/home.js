@@ -3,6 +3,7 @@
    1) status sezonu + wideo w tle
    2) odliczanie do startu (SEASON_START w config.js)
    3) aktualna kolejka + symulacja szans (gdy sezon trwa)
+      – „Grają teraz” / „Dziś 18:00” liczone z rezerwacji (live.js)
    4) podsumowanie ostatniej kolejki (gdy sezon trwa – rounds.js)
    5) liderzy strzelców (nazwiska prowadzą do profili zawodników)
    6) Hall of Fame z archiwum.js
@@ -12,6 +13,7 @@ import * as GFL from './core.js';
 import { $, $$, icon, initTabs, openDialog, countUp, reduceMotion } from './ui.js';
 import { renderMyTeam } from './myteam.js';
 import { renderRoundSummary } from './rounds.js';
+import { liveBadge, isLiveNow, parseStart } from './live.js';
 
 const { esc, plural, LEAGUE_NAMES: LN } = GFL;
 const playerLink = name => `<a class="player-link" href="zawodnik.html?n=${encodeURIComponent(name)}">${esc(name)}</a>`;
@@ -72,11 +74,9 @@ const standings = {};
 async function loadMatches() {
     const track = $('#matches');
     const today = new Date();
-    const pad = n => String(n).padStart(2, '0');
-    const todayStr = `${pad(today.getDate())}.${pad(today.getMonth() + 1)}.${today.getFullYear()}`;
     try {
         const all = await Promise.all(GFL.LEAGUES.map(async lg => ({ lg, rows: await GFL.load(season, lg, 'mecze') })));
-        const cards = all.flatMap(({ lg, rows }) => {
+        const items = all.flatMap(({ lg, rows }) => {
             const name = LN[lg];
             standings[name] = GFL.teamStatsFromMatches(rows);
             return rows.slice(1).filter(c => {
@@ -86,20 +86,26 @@ async function loadMatches() {
                 deadline.setHours(23, 59, 59);
                 const diff = (deadline - today) / 864e5;
                 return diff >= 0 && diff <= 14;
-            }).map(c => {
-                const when = c[6] || '';
-                const live = when.includes(todayStr);
-                return `<button type="button" class="card card--hover match-card"
-                            data-league="${name}" data-a="${esc(c[0])}" data-b="${esc(c[1])}"
-                            aria-label="Symulacja szans: ${esc(c[0])} kontra ${esc(c[1])}">
-                    <span class="match-card__tag">${live ? '<span class="live-dot" aria-label="Dziś"></span>' : ''}${name} · KOLEJKA ${esc(c[5])}</span>
-                    <span class="match-card__row"><span>${esc(c[0])}</span><span class="match-card__score">${esc(c[2]) || '–'}</span></span>
-                    <span class="match-card__row"><span>${esc(c[1])}</span><span class="match-card__score">${esc(c[3]) || '–'}</span></span>
-                    <span class="match-card__info">${esc(when)}${c[7] ? ' · ' + esc(c[7]) : ''}</span>
-                </button>`;
-            });
+            }).map(c => ({ c, name }));
         });
-        track.innerHTML = cards.join('') || '<p class="empty">Brak meczów w najbliższym terminie.</p>';
+
+        /* kolejność: trwające teraz → nadchodzące (wg godziny) → bez terminu → rozegrane */
+        const played = c => c[2] !== '' && c[3] !== '';
+        const startOf = c => parseStart(c[6])?.date?.getTime() ?? Infinity;
+        const rank = c => isLiveNow(c[6], played(c)) ? 0 : played(c) ? 3 : startOf(c) < Infinity ? 1 : 2;
+        items.sort((a, b) => rank(a.c) - rank(b.c) || startOf(a.c) - startOf(b.c));
+
+        track.innerHTML = items.map(({ c, name }) => {
+            const when = c[6] && c[6] !== 'Brak rezerwacji' ? c[6] : '';
+            return `<button type="button" class="card card--hover match-card"
+                        data-league="${name}" data-a="${esc(c[0])}" data-b="${esc(c[1])}"
+                        aria-label="Symulacja szans: ${esc(c[0])} kontra ${esc(c[1])}">
+                <span class="match-card__tag">${name} · KOLEJKA ${esc(c[5])} ${when ? liveBadge(when, played(c)) : ''}</span>
+                <span class="match-card__row"><span>${esc(c[0])}</span><span class="match-card__score">${esc(c[2]) || '–'}</span></span>
+                <span class="match-card__row"><span>${esc(c[1])}</span><span class="match-card__score">${esc(c[3]) || '–'}</span></span>
+                <span class="match-card__info">${when ? esc(when) + (c[7] ? ' · ' + esc(c[7]) : '') : 'Termin do ustalenia'}</span>
+            </button>`;
+        }).join('') || '<p class="empty">Brak meczów w najbliższym terminie.</p>';
     } catch (e) {
         console.error(e);
         track.innerHTML = '<p class="error">Błąd ładowania terminarza.</p>';

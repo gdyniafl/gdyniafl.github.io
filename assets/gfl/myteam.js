@@ -3,10 +3,13 @@
    - kibic wybiera drużynę, strona główna pokazuje jej najbliższy mecz,
      miejsce w tabeli, formę i strzelców,
    - wybór zapisywany tylko w tej przeglądarce (localStorage) – bez kont i cookies,
-   - przycisk „Dodaj mecze do kalendarza” tworzy plik .ics (Google, Apple, Outlook).
+   - przycisk „Dodaj mecze do kalendarza” tworzy plik .ics (Google, Apple, Outlook),
+   - najbliższy mecz: „Dziś 18:00” / „Grają teraz” (live.js) i boisko na mapie (maps.js).
    ===================================================================== */
 import * as GFL from './core.js';
 import { icon } from './ui.js';
+import { liveBadge } from './live.js';
+import { mapLink } from './maps.js';
 
 const { esc, plural, LEAGUE_NAMES: LN } = GFL;
 const KEY = 'gfl-moja-druzyna';
@@ -44,15 +47,19 @@ export function teamMatches(rows, name) {
     const key = GFL.norm(name);
     return rows.slice(1)
         .filter(c => c.length >= 6 && c[0] && c[1] && (GFL.norm(c[0]) === key || GFL.norm(c[1]) === key))
-        .map(c => ({
-            home: c[0], away: c[1], gh: c[2], ga: c[3],
-            played: c[2] !== '' && c[3] !== '',
-            isHome: GFL.norm(c[0]) === key,
-            round: c[5],
-            when: c[6] && c[6] !== 'Brak rezerwacji' ? parseWhen(c[6]) : null,
-            deadline: parseWhen(c[4])?.date ?? null,
-            place: c[7] || ''
-        }));
+        .map(c => {
+            const booked = c[6] && c[6] !== 'Brak rezerwacji';
+            return {
+                home: c[0], away: c[1], gh: c[2], ga: c[3],
+                played: c[2] !== '' && c[3] !== '',
+                isHome: GFL.norm(c[0]) === key,
+                round: c[5],
+                rawWhen: booked ? c[6] : '',
+                when: booked ? parseWhen(c[6]) : null,
+                deadline: parseWhen(c[4])?.date ?? null,
+                place: c[7] || ''
+            };
+        });
 }
 
 const sortKey = m => m.when?.date?.getTime() ?? m.deadline?.getTime() ?? Infinity;
@@ -218,9 +225,10 @@ export function renderMyTeam(root, season) {
                 : next.deadline ? `Termin do ustalenia · najpóźniej ${fmtShort.format(next.deadline)}` : 'Termin do ustalenia';
             nextHtml = `
                 <span class="eyebrow">Najbliższy mecz · kolejka ${esc(next.round)}</span>
+                ${next.rawWhen && season.live ? `<div class="mt-1">${liveBadge(next.rawWhen, next.played)}</div>` : ''}
                 <div class="vs">vs ${esc(opp)}</div>
                 <div class="muted">${next.isHome ? 'Gospodarz' : 'Gość'} · ${esc(when)}</div>
-                ${next.place ? `<div class="with-icon mt-1">${icon('pin')} ${esc(next.place)}</div>` : ''}`;
+                ${next.place ? `<div class="mt-1">${mapLink(next.place)}</div>` : ''}`;
         } else {
             nextHtml = `
                 <span class="eyebrow">Najbliższy mecz</span>
@@ -275,7 +283,7 @@ export function renderMyTeam(root, season) {
         const list = root.querySelector('#my-team-scorers');
         if (!list) return;
         list.innerHTML = scorers.length
-            ? scorers.slice(0, 3).map((s, i) => `<li><span>${i === 0 ? icon('crown') + ' ' : ''}${esc(s.name)}</span><b class="is-blue">${s.goals}</b></li>`).join('')
+            ? scorers.slice(0, 3).map((s, i) => `<li><span>${i === 0 ? icon('crown') + ' ' : ''}<a class="player-link" href="zawodnik.html?n=${encodeURIComponent(s.name)}">${esc(s.name)}</a></span><b class="is-blue">${s.goals}</b></li>`).join('')
             : '<li class="muted">Brak zarejestrowanych strzelców.</li>';
     }
 

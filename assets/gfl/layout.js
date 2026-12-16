@@ -1,5 +1,5 @@
 /* =====================================================================
-   GFL – wspólny nagłówek, menu i stopka (Web Components)
+   GFL – wspólny nagłówek, menu i stopka (Web Components) + statystyki odwiedzin
    Na każdej stronie wystarczy:  <gfl-header></gfl-header> ... <gfl-footer></gfl-footer>
    Menu zmieniasz TYLKO tutaj – wszystkie podstrony zaktualizują się same.
    ===================================================================== */
@@ -9,6 +9,12 @@ import { injectSprite, icon, $ } from './ui.js';
    true  → „Zapisy”    (zapisy do sezonu otwarte)
    false → „Terminarz” (w trakcie sezonu – najbliższe mecze wszystkich lig, boiska.html) */
 const ZAPISY_OTWARTE = true;
+
+/* ---------- STATYSTYKI ODWIEDZIN (GoatCounter – bez cookies, bez banera zgody) ----------
+   1. Załóż darmowe konto na https://www.goatcounter.com (np. kod: gdyniafl).
+   2. Wpisz kod poniżej, np. const GOATCOUNTER = 'gdyniafl';
+   Pusty tekst = statystyki wyłączone. */
+const GOATCOUNTER = '';
 
 /* ---------- MENU GŁÓWNE (komputer) ---------- */
 export const NAV = [
@@ -44,6 +50,22 @@ const LEAGUE_PAGES = ['elite.html', 'challenge.html', 'aspire.html'];
 
 /* pełna lista stron (menu mobilne, stopka) – w kolejności menu, z rozwinięciem „Rozgrywek” */
 const ALL_PAGES = [...NAV.flatMap(i => i.children ?? [i]), ...EXTRA];
+
+/* ---------- statystyki odwiedzin ---------- */
+(function analytics() {
+    if (!GOATCOUNTER || !/^[a-z0-9-]+$/i.test(GOATCOUNTER)) return;
+    if (/^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname) || location.protocol === 'file:') return;
+    const load = () => {
+        const s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://gc.zgo.at/count.js';
+        s.dataset.goatcounter = `https://${GOATCOUNTER}.goatcounter.com/count`;
+        document.head.append(s);
+    };
+    // strony wczytywane „w tle” (przyspieszanie nawigacji) liczymy dopiero, gdy ktoś je naprawdę otworzy
+    if (document.prerendering) document.addEventListener('prerenderingchange', load, { once: true });
+    else load();
+})();
 
 /* ---------- ikony spoza zestawu ui.js ---------- */
 injectSprite();

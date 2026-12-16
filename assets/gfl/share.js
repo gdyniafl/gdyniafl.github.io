@@ -2,6 +2,7 @@
    GFL – GRAFIKI DO UDOSTĘPNIANIA (Instagram Story 1080×1920)
    - sharePlayer(dane)  → grafika z profilu zawodnika
    - shareTeam(dane)    → grafika z profilu drużyny
+   - shareRound(dane)   → podsumowanie kolejki (strona główna)
    Grafika rysowana w przeglądarce (canvas) – bez serwera.
    Okno z podglądem: „Udostępnij” (telefon → Instagram, Messenger…)
    albo „Pobierz PNG” (komputer).
@@ -328,6 +329,52 @@ export function drawTeam(ctx, a, t) {
     })), y);
 }
 
+/* podsumowanie kolejki: s = wynik buildRoundSummary() z rounds.js + season */
+export function drawRound(ctx, a, s) {
+    base(ctx, a, s.season);
+    text(ctx, 'PODSUMOWANIE', W / 2, 290, { size: 36, weight: 700, fam: BODY, color: COL.muted, ls: 10 });
+    text(ctx, up(s.label), W / 2, 430, { size: fit(ctx, up(s.label), W - 2 * PAD, 170, 100), glow: 'rgba(68,177,255,.6)' });
+    let y = stats(ctx, [
+        { label: 'Mecze', value: s.matches },
+        { label: 'Gole', value: s.goals, color: COL.blue },
+        { label: 'Hat-tricki', value: s.hatTricks.length, color: s.hatTricks.length ? COL.yellow : COL.text }
+    ], 480, 150) + 28;
+
+    /* strzelec kolejki */
+    const top = s.top[0];
+    if (top) {
+        const h = 170;
+        box(ctx, PAD, y, W - 2 * PAD, h, 30, 'rgba(255,215,0,.07)', 'rgba(255,215,0,.45)');
+        text(ctx, 'STRZELEC KOLEJKI', PAD + 36, y + 50, { size: 24, weight: 700, fam: BODY, color: COL.gold, align: 'left', ls: 4 });
+        const names = s.top.map(p => up(p.name)).join(' / ');
+        const ns = fit(ctx, names, W - 2 * PAD - 290, 66, 40);
+        text(ctx, clip(ctx, names, W - 2 * PAD - 290, font(ns)), PAD + 36, y + 112, { size: ns, align: 'left' });
+        if (s.top.length === 1) text(ctx, clip(ctx, up(top.team), W - 2 * PAD - 290, font(24, 700, BODY)), PAD + 36, y + 148, { size: 24, weight: 700, fam: BODY, color: COL.muted, align: 'left', ls: 2 });
+        text(ctx, String(top.goals), W - PAD - 110, y + 128, { size: 130, color: COL.gold, glow: 'rgba(255,215,0,.5)' });
+        text(ctx, up(GFL.plural(top.goals, 'gol', 'gole', 'goli')), W - PAD - 110, y + 156, { size: 22, weight: 700, fam: BODY, color: COL.muted, ls: 3 });
+        y += h + 28;
+    }
+
+    /* wyniki – tyle, ile zmieści się nad stopką */
+    const rh = 58, lh = 58, half = W / 2, nameW = half - PAD - 96;
+    for (const b of s.blocks) {
+        if (y + lh + rh > FOOTER_TOP) break;
+        text(ctx, `${up(b.lg)} LEAGUE · KOLEJKA ${b.round}`, half, y + 40, { size: 38, color: COL.blue, ls: 2 });
+        y += lh;
+        for (const m of b.matches) {
+            if (y + rh > FOOTER_TOP) break;
+            box(ctx, PAD, y + 4, W - 2 * PAD, rh - 8, 16, 'rgba(13,14,16,.82)', COL.line);
+            const f = font(28, 700, BODY);
+            const hw = m.gh > m.ga, aw = m.ga > m.gh;
+            text(ctx, clip(ctx, up(m.home), nameW, f), half - 84, y + 39, { size: 28, weight: 700, fam: BODY, align: 'right', color: hw ? COL.text : COL.muted });
+            text(ctx, `${m.gh}:${m.ga}`, half, y + 42, { size: 44, color: COL.yellow });
+            text(ctx, clip(ctx, up(m.away), nameW, f), half + 84, y + 39, { size: 28, weight: 700, fam: BODY, align: 'left', color: aw ? COL.text : COL.muted });
+            y += rh;
+        }
+        y += 14;
+    }
+}
+
 /* ======================= OKNO Z PODGLĄDEM ======================= */
 let dlg = null, current = null;
 
@@ -394,8 +441,9 @@ async function openShare({ filename, title, images = {}, draw }) {
             document.fonts?.load(font(30, 700, BODY))
         ].filter(Boolean)).catch(() => { });
 
-        const keys = Object.keys({ ...ASSETS, ...images });
-        const loaded = await Promise.all(keys.map(k => loadImg({ ...ASSETS, ...images }[k])));
+        const all = { ...ASSETS, ...images };
+        const keys = Object.keys(all);
+        const loaded = await Promise.all(keys.map(k => loadImg(all[k])));
         const a = Object.fromEntries(keys.map((k, i) => [k, loaded[i]]));
 
         const canvas = document.createElement('canvas');
@@ -441,5 +489,14 @@ export function shareTeam(t) {
         title: `${t.name} – Gdynia Football League`,
         images: { crest: GFL.logo(t.name) },
         draw: (ctx, a) => drawTeam(ctx, a, t)
+    });
+}
+
+/* s = wynik buildRoundSummary() z rounds.js + { season } */
+export function shareRound(s) {
+    return openShare({
+        filename: `gfl-${slug(s.label)}.png`,
+        title: `${s.label} – Gdynia Football League`,
+        draw: (ctx, a) => drawRound(ctx, a, s)
     });
 }

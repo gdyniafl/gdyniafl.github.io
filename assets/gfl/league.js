@@ -1,9 +1,12 @@
 /* =====================================================================
    GFL – strona ligi (elite / challenge / aspire): tabela + terminarz
    Liga brana z <body data-league="elite">, sezon z adresu (?sezon=II)
+   Nowe: przy rozegranych meczach bieżącego sezonu – strzelcy obu drużyn
+         (z REJESTR_BRAMEK, nazwiska prowadzą do profili zawodników).
    ===================================================================== */
 import * as GFL from './core.js';
 import { $ } from './ui.js';
+import { loadRegister, scorersByMatch, scorerLinks, pairKey, injectRoundStyles } from './rounds.js';
 
 const { esc } = GFL;
 const league = document.body.dataset.league;
@@ -42,21 +45,29 @@ $('#league-subtitle').textContent = (season.static ? 'Tabela końcowa – ' : 'T
         return;
     }
     try {
-        const rows = await GFL.load(season, league, 'mecze');
+        const [rows, reg] = await Promise.all([GFL.load(season, league, 'mecze'), loadRegister(season)]);
+        const scorers = scorersByMatch(reg);
+        if (scorers.size) injectRoundStyles();
+
         const rounds = Object.groupBy(rows.slice(1).filter(c => c.length >= 6 && c[0]), c => c[5]);
         const keys = Object.keys(rounds).sort((a, b) => parseInt(a) - parseInt(b));
+        const done = c => c[2] !== '' && c[3] !== '';
 
-        // otwórz kolejkę, w której są najbliższe nierozegrane mecze
-        const nextRound = keys.find(k => rounds[k].some(c => c[2] === '' || c[3] === ''));
+        // otwórz kolejkę z najbliższymi nierozegranymi meczami (a gdy wszystko rozegrane – ostatnią)
+        const nextRound = keys.find(k => rounds[k].some(c => !done(c))) ?? keys.at(-1);
 
         box.innerHTML = keys.map(r => {
-            const played = rounds[r].filter(c => c[2] !== '' && c[3] !== '').length;
+            const played = rounds[r].filter(done).length;
             const fixtures = rounds[r].map(c => {
-                const score = (c[2] !== '' && c[3] !== '') ? `${esc(c[2])} : ${esc(c[3])}` : 'vs';
+                const score = done(c) ? `${esc(c[2])} : ${esc(c[3])}` : 'vs';
                 const when = (c[6] && c[6] !== 'Brak rezerwacji') ? `${esc(c[6])}${c[7] ? ' · ' + esc(c[7]) : ''}` : 'Termin do ustalenia';
+                const sc = done(c) ? scorers.get(pairKey(c[0], c[1])) : null;
+                const scHtml = sc && (sc.home.length || sc.away.length)
+                    ? `<div class="fx-scorers"><span class="h">${scorerLinks(sc.home)}</span><span class="m"></span><span>${scorerLinks(sc.away)}</span></div>`
+                    : '';
                 return `<div class="fixture"><span class="home">${esc(c[0])}</span>
                     <span class="score">${score}<span class="when">${when}</span></span>
-                    <span class="away">${esc(c[1])}</span></div>`;
+                    <span class="away">${esc(c[1])}</span>${scHtml}</div>`;
             }).join('');
             return `<details name="kolejki"${r === nextRound ? ' open' : ''}>
                 <summary>Kolejka ${esc(r)} <span class="round-count">${played}/${rounds[r].length}</span></summary>

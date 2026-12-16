@@ -3,13 +3,15 @@
    1) status sezonu + wideo w tle + zapowiedź audio
    2) odliczanie do startu (SEASON_START w config.js)
    3) aktualna kolejka + symulacja szans (gdy sezon trwa)
-   4) liderzy strzelców (nazwiska prowadzą do profili zawodników)
-   5) Hall of Fame z archiwum.js
-   6) „Moja drużyna” (myteam.js)
+   4) podsumowanie ostatniej kolejki (gdy sezon trwa – rounds.js)
+   5) liderzy strzelców (nazwiska prowadzą do profili zawodników)
+   6) Hall of Fame z archiwum.js
+   7) „Moja drużyna” (myteam.js)
    ===================================================================== */
 import * as GFL from './core.js';
 import { $, $$, icon, initTabs, openDialog, countUp, reduceMotion } from './ui.js';
 import { renderMyTeam } from './myteam.js';
+import { renderRoundSummary } from './rounds.js';
 
 const { esc, plural, LEAGUE_NAMES: LN } = GFL;
 const playerLink = name => `<a class="player-link" href="zawodnik.html?n=${encodeURIComponent(name)}">${esc(name)}</a>`;
@@ -146,7 +148,7 @@ function showPrediction(league, a, b) {
     }, reduceMotion() ? 0 : 350);
 }
 
-/* ---------- 4. STRZELCY ---------- */
+/* ---------- 5. STRZELCY ---------- */
 async function loadScorers() {
     const box = $('#scorers');
     $('#scorers-season').textContent = season.label + (LIVE ? '' : ' • klasyfikacja końcowa');
@@ -185,7 +187,7 @@ async function loadScorers() {
     }
 }
 
-/* ---------- 5. HALL OF FAME ---------- */
+/* ---------- 6. HALL OF FAME ---------- */
 async function loadHallOfFame() {
     const root = $('#hof');
     try {
@@ -220,9 +222,13 @@ async function loadHallOfFame() {
     }
 }
 
-/* ---------- 6. MOJA DRUŻYNA ---------- */
+/* ---------- 7. MOJA DRUŻYNA ---------- */
 renderMyTeam($('#my-team'), season);
 
-if (LIVE) loadMatches();
+if (LIVE) {
+    loadMatches();
+    const rs = $('#round-summary');
+    if (rs) renderRoundSummary(rs, season);
+}
 loadScorers();
 loadHallOfFame();

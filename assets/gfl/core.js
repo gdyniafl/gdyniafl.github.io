@@ -1,10 +1,12 @@
 /* =====================================================================
    GFL – rdzeń danych (dawny gfl.js) – moduł ES, nie trzeba edytować.
-   Zmiany względem starej wersji:
    - import/export zamiast zmiennych globalnych,
    - archiwum ładowane dynamicznym import(),
    - każdy plik CSV pobierany tylko raz na wizytę (wspólna pamięć podręczna),
-   - limit czasu pobierania (15 s), żeby strona nie „wisiała” bez końca.
+   - limit czasu pobierania (15 s), żeby strona nie „wisiała” bez końca,
+   - TRYB TESTOWY SEZONU: dopisz do adresu ?test-sezonu (np. gdyniafl.pl/?test-sezonu),
+     a strona do zamknięcia karty zachowuje się tak, jakby sezon już wystartował.
+     Wyłączenie: ?test-sezonu=off albo zamknięcie karty.
    ===================================================================== */
 import { GFL_CONFIG as C } from './config.js';
 
@@ -12,9 +14,30 @@ export { C };
 export const LEAGUES = ['elite', 'challenge', 'aspire'];
 export const LEAGUE_NAMES = { elite: 'ELITE', challenge: 'CHALLENGE', aspire: 'ASPIRE', aggressive: 'AGGRESSIVE' };
 
+/* ---------- tryb testowy sezonu (tylko w tej karcie przeglądarki) ---------- */
+const TEST_KEY = 'gfl-test-sezonu';
+(() => {
+    try {
+        const p = new URLSearchParams(location.search);
+        if (!p.has('test-sezonu')) return;
+        if (p.get('test-sezonu') === 'off') sessionStorage.removeItem(TEST_KEY);
+        else sessionStorage.setItem(TEST_KEY, '1');
+    } catch { }
+})();
+export const isTestMode = () => { try { return sessionStorage.getItem(TEST_KEY) === '1'; } catch { return false; } };
+
+if (isTestMode()) {
+    addEventListener('DOMContentLoaded', () => {
+        document.body.insertAdjacentHTML('beforeend',
+            `<a href="?test-sezonu=off" style="position:fixed;left:12px;bottom:84px;z-index:99;padding:8px 14px;border-radius:999px;
+             background:#ff5c6c;color:#fff;font:700 12px system-ui;text-decoration:none;letter-spacing:.06em;box-shadow:0 8px 24px #0008">
+             TRYB TESTOWY SEZONU ✕</a>`);
+    });
+}
+
 /* Czy bieżący sezon już wystartował */
 export const seasonStart = () => new Date(C.SEASON_START + 'T00:00:00');
-export const isLive = () => new Date() >= seasonStart();
+export const isLive = () => isTestMode() || new Date() >= seasonStart();
 
 /* Sezony do wyboru (przed startem ukrywamy sezon "live") */
 export const seasons = () => C.SEASONS.filter(s => !s.live || isLive());
@@ -156,6 +179,7 @@ export function renderSeasonSwitch(el, current) {
     el.innerHTML = list.map(s => {
         const p = new URLSearchParams(location.search);
         p.set('sezon', s.id);
+        p.delete('test-sezonu');
         const on = s === current;
         return `<a class="chip" href="?${p}"${on ? ' aria-current="page"' : ''}>${esc(s.label)}</a>`;
     }).join('');

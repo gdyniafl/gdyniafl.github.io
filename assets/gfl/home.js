@@ -173,7 +173,12 @@ async function loadScorers() {
                     </div>`).join('') || '<p class="empty">Czekamy na pierwsze bramki…</p>'}
                 </div>
             </article>`;
-        }).join('') + `<p class="text-center mt-2" style="grid-column:1/-1"><a class="btn btn--ghost btn--sm" href="zawodnik.html">Wszyscy zawodnicy ${icon('arrow')}</a></p>`;
+        }).join('');
+        // przycisk POD siatką (nie w niej) – inaczej siatka tworzy pustą 4. kolumnę i karty uciekają w lewo
+        if (!$('#all-players')) {
+            box.insertAdjacentHTML('afterend',
+                `<p class="text-center mt-3" id="all-players"><a class="btn btn--ghost btn--sm" href="zawodnik.html">Wszyscy zawodnicy ${icon('arrow')}</a></p>`);
+        }
     } catch (e) {
         console.error(e);
         box.innerHTML = '<p class="error">Błąd połączenia z rankingiem.</p>';

@@ -3,11 +3,13 @@
    (statystyki wybranego sezonu + historia ze wszystkich sezonów)
    - przycisk „Obserwuj drużynę” (myteam.js) i link do profilu:
      druzyny.html?liga=elite&druzyna=NAZWA – otwiera okno od razu,
+   - przycisk „Grafika na Story” (share.js),
    - strzelcy zespołu prowadzą do profili zawodników (zawodnik.html).
    ===================================================================== */
 import * as GFL from './core.js';
 import { $, $$, icon, initTabs, openDialog, transition } from './ui.js';
 import { isMyTeam, setMyTeam, clearMyTeam, EVENT } from './myteam.js';
+import { shareTeam, IMG_ICON } from './share.js';
 
 const { esc, LEAGUE_NAMES: LN } = GFL;
 const season = GFL.selectedSeason();
@@ -143,7 +145,7 @@ async function historyView(team) {
     ${partial ? '<p class="note">Aggressive League (sezon 0): zachował się tylko bilans bramek, dlatego łącznie podany jest bilans.</p>' : ''}`;
 }
 
-/* ---------- „MOJA DRUŻYNA”: gwiazdka na kafelkach + przycisk w oknie ---------- */
+/* ---------- „MOJA DRUŻYNA”: gwiazdka na kafelkach + przyciski w oknie ---------- */
 function markMine() {
     $$('.team-tile[data-team]').forEach(t => t.classList.toggle('is-mine', isMyTeam(t.dataset.team)));
 }
@@ -158,13 +160,15 @@ function favButton(league, team) {
         box.style.marginBottom = '16px';
         $('#team-tabs').before(box);
     }
+    const d = data[league]?.[team];
     const paint = () => {
         const on = isMyTeam(team);
         box.innerHTML = `
             <button type="button" class="btn btn--sm ${on ? 'btn--blue' : 'btn--ghost'}" data-fav aria-pressed="${on}">
               ${icon('star')} ${on ? 'Moja drużyna' : 'Obserwuj drużynę'}
             </button>
-            <button type="button" class="btn btn--sm btn--ghost" data-share>${icon('arrow')} Udostępnij profil</button>
+            ${d && !d.withdrawn ? `<button type="button" class="btn btn--sm btn--ghost" data-img>${IMG_ICON} Grafika na Story</button>` : ''}
+            <button type="button" class="btn btn--sm btn--ghost" data-share>${icon('arrow')} Udostępnij link</button>
             ${on ? '<span class="note" style="margin:0">Najbliższy mecz zobaczysz na stronie głównej.</span>' : ''}`;
     };
     paint();
@@ -172,6 +176,8 @@ function favButton(league, team) {
         if (e.target.closest('[data-fav]')) {
             isMyTeam(team) ? clearMyTeam() : setMyTeam(team, league);
             paint();
+        } else if (e.target.closest('[data-img]')) {
+            shareTeam({ name: team, league: LN[league] ?? league, season: season.label, d });
         } else if (e.target.closest('[data-share]')) {
             const url = location.href;
             if (navigator.share) { navigator.share({ title: team + ' – Gdynia Football League', url }).catch(() => { }); return; }

@@ -1,26 +1,26 @@
 /* =====================================================================
    GFL – PROFILE ZAWODNIKÓW (zawodnik.html)
    - zawodnik.html            → wyszukiwarka + ranking wszech czasów
-   - zawodnik.html?n=IMIĘ     → profil zawodnika
+   - zawodnik.html?n=IMIĘ     → profil zawodnika (+ grafika na Story)
    Źródła danych:
    - RANKING_STRZELCÓW (bieżący + archiwalne z config.js) → sumy, miejsca, sezony
    - GFL_HONOURS (archiwum.js)                             → korony króla strzelców
-   - REJESTR_BRAMEK (config.js → LIVE.rejestr, opcjonalnie) → mecz po meczu, odznaki
+   - REJESTR_BRAMEK (config.js → LIVE.rejestr)             → mecz po meczu, odznaki
    Sumy zawsze z rankingu (oficjalne), rejestr dokłada tylko szczegóły.
    ===================================================================== */
 import * as GFL from './core.js';
 import { $, icon } from './ui.js';
+import { sharePlayer, IMG_ICON } from './share.js';
 
-const { esc, plural, LEAGUE_NAMES: LN } = GFL;
+const { esc, LEAGUE_NAMES: LN } = GFL;
 const root = $('#player');
 const KEY = s => String(s ?? '').normalize('NFC').toUpperCase().replace(/\s+/g, ' ').trim();
-const goalsTxt = n => `${n} ${plural(n, 'gol', 'gole', 'goli')}`;
 const href = name => 'zawodnik.html?n=' + encodeURIComponent(name);
 const leagueKey = txt => Object.keys(LN).find(k => String(txt).toUpperCase().includes(LN[k])) ?? String(txt).toLowerCase();
 const liveSeason = GFL.C.SEASONS.find(s => s.live);
 const seasonOrder = id => GFL.C.SEASONS.findIndex(s => s.id === id);   // 0 = najnowszy
 
-/* ---------- RANKING (format: LIGA | ZAWODNIK | DRUŻYNA | GOLE, liga tylko w pierwszym wierszu grupy) ---------- */
+/* ---------- RANKING (LIGA | ZAWODNIK | DRUŻYNA | GOLE; liga tylko w pierwszym wierszu grupy) ---------- */
 function parseRanking(rows, season) {
     const out = [];
     let league = '';
@@ -82,7 +82,6 @@ async function renderSearch() {
         if (seasonIdx < p.last) { p.last = seasonIdx; p.team = team; }
     };
     ranking.forEach(r => add(r.name, r.team, r.goals, seasonOrder(r.season.id)));
-    // sezony archiwalne bez rankingu – tylko królowie strzelców
     const covered = new Set(ranking.map(r => r.season.id));
     H.forEach(h => h.kings.forEach(k => {
         if (!covered.has(h.season)) add(k.name, GFL.norm(k.team), k.goals, seasonOrder(h.season));
@@ -127,7 +126,7 @@ async function renderProfile(wanted) {
     const seasons = ranking.filter(r => r.key === k);
     const covered = new Set(ranking.map(r => r.season.id));
     const kings = H.flatMap(h => h.kings.filter(x => KEY(x.name) === k).map(x => ({ ...x, season: h.season })));
-    kings.forEach(x => {   // sezony archiwalne bez rankingu – dopisz z Hall of Fame
+    kings.forEach(x => {
         if (!covered.has(x.season)) {
             const s = GFL.C.SEASONS.find(z => z.id === x.season) ?? { id: x.season, label: 'SEZON ' + x.season };
             seasons.push({ season: s, league: x.league, name: x.name, team: GFL.norm(x.team), goals: x.goals, rank: 1, of: null, archive: true });
@@ -136,6 +135,8 @@ async function renderProfile(wanted) {
     const reg = register.filter(r => r.key === k);
 
     if (!seasons.length && !reg.length) {
+        $('#player-title').textContent = 'Zawodnicy';
+        $('#player-sub').textContent = 'Nie znaleziono zawodnika';
         root.innerHTML = `<div class="empty"><h2>Nie znaleziono zawodnika</h2>
             <p class="mt-1">„${esc(wanted)}” nie ma w rankingach strzelców GFL.</p>
             <a class="btn btn--ghost mt-3" href="zawodnik.html">Wyszukaj zawodnika</a></div>`;
@@ -152,7 +153,7 @@ async function renderProfile(wanted) {
 
     /* --- mecz po meczu (bieżący sezon z rejestru) --- */
     const liveId = liveSeason?.id;
-    const regLive = reg.filter(r => !r.season || r.season === liveId);
+    const regLive = reg.filter(r => r.season === liveId);
     const games = [];
     let streak = 0;
     if (regLive.length && liveSeason) {
@@ -174,9 +175,9 @@ async function renderProfile(wanted) {
         });
         games.sort((a, b) => a.round - b.round || shortDate(a.date).localeCompare(shortDate(b.date)));
 
-        /* najdłuższa seria meczów z golem – liczona po rozegranych meczach drużyny */
+        /* najdłuższa seria meczów z golem – po rozegranych meczach drużyny */
         const lg = games[0].league;
-        const scored = new Set(games.map(g => GFL.norm(g.id.split('_VS_')[0]) + '|' + GFL.norm(g.id.split('_VS_')[1])));
+        const scored = new Set(games.map(g => g.id.split('_VS_').map(GFL.norm).join('|')));
         const teamGames = (meczeAll[lg] ?? []).slice(1)
             .filter(c => c[2] !== '' && c[3] !== '' && (GFL.norm(c[0]) === team || GFL.norm(c[1]) === team))
             .sort((a, b) => (parseInt(a[5]) || 0) - (parseInt(b[5]) || 0));
@@ -189,14 +190,13 @@ async function renderProfile(wanted) {
 
     /* --- odznaki --- */
     const hat = games.filter(g => g.goals >= 3).length;
-    const poker = games.some(g => g.goals >= 4);
     const best = Math.max(0, ...games.map(g => g.goals));
     const teamTop = seasons.filter(s => !s.archive && !ranking.some(o =>
         o.season.id === s.season.id && o.team === s.team && o.goals > s.goals));
     const badges = [
         kings.length && [icon('crown'), kings.length > 1 ? `Król strzelców ×${kings.length}` : 'Król strzelców', 'gold'],
         hat && [icon('ball'), hat > 1 ? `Hat-trick ×${hat}` : 'Hat-trick', 'blue'],
-        poker && [icon('ball'), `Poker (${best} gole w meczu)`, 'blue'],
+        best >= 4 && [icon('ball'), `${best} gole w jednym meczu`, 'blue'],
         streak >= 3 && [icon('flag'), `Seria: gol w ${streak} meczach z rzędu`, 'green'],
         teamTop.length && [icon('star'), teamTop.length > 1 ? `Najlepszy strzelec drużyny ×${teamTop.length}` : 'Najlepszy strzelec drużyny', ''],
         seasons.some(s => s.goals >= 20) && [icon('trophy'), '20+ goli w sezonie', 'gold'],
@@ -210,12 +210,13 @@ async function renderProfile(wanted) {
     root.innerHTML = `
       <div class="player-head">
         <img class="crest" src="${esc(GFL.logo(team))}" alt="" width="84" height="84">
-        <div class="player-head__txt">
+        <div>
           <span class="eyebrow">${esc(team)}</span>
           <h2>${esc(name)}</h2>
         </div>
         <div class="cluster player-head__actions">
-          <button type="button" class="btn btn--sm btn--ghost" id="share">${icon('arrow')} Udostępnij profil</button>
+          <button type="button" class="btn btn--sm btn--blue" id="share-img">${IMG_ICON} Grafika na Story</button>
+          <button type="button" class="btn btn--sm btn--ghost" id="share">${icon('arrow')} Udostępnij link</button>
           <a class="btn btn--sm btn--ghost" href="zawodnik.html">Wszyscy zawodnicy</a>
         </div>
       </div>
@@ -255,15 +256,25 @@ async function renderProfile(wanted) {
             <td class="pts">${g.goals >= 3 ? icon('ball') + ' ' : ''}${g.goals}</td>
           </tr>`).join('')}</tbody>
       </table></div></div>`
-      : `<p class="muted mt-1">${GFL.C.LIVE?.rejestr
+      : `<p class="muted mt-1">${GFL.isLive()
           ? 'Brak goli w bieżącym sezonie.'
           : 'Szczegóły mecz po meczu pojawią się od startu Sezonu III.'}</p>`}`;
 
+    /* grafika na Instagram Story */
+    $('#share-img').addEventListener('click', () => sharePlayer({
+        name, team, total,
+        crowns: kings.length,
+        badges: badges.map(([, t, c]) => ({ text: t, cls: c })),
+        seasons: seasons.map(s => ({ label: s.season.label, league: LN[s.league] ?? s.league, goals: s.goals, rank: s.rank }))
+    }));
+
+    /* link do profilu */
     $('#share').addEventListener('click', async e => {
+        const btn = e.currentTarget;
         const url = location.href;
         if (navigator.share) { navigator.share({ title: `${name} – Gdynia Football League`, url }).catch(() => { }); return; }
         await navigator.clipboard?.writeText(url);
-        e.currentTarget.textContent = 'Skopiowano link ✓';
+        btn.textContent = 'Skopiowano link ✓';
     });
 }
 

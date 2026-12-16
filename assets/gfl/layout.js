@@ -64,6 +64,8 @@ document.head.insertAdjacentHTML('beforeend', `<style id="layout-css">
             .bottom-nav a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         }
         @media (width < 360px) { .bottom-nav a { font-size: .62rem; padding-inline: 0; } }
+        /* gdy menu komputerowe jest ukryte – przyciski (Zapisy + ☰) dosunięte do prawej krawędzi */
+        @media (width < 1100px) { .nav-desktop + .site-header__actions { margin-left: auto; } }
     }</style>`);
 
 /* ---------- liga obserwowanej drużyny (zapis z „Mojej drużyny”, myteam.js) ---------- */
@@ -112,7 +114,6 @@ class GflHeader extends HTMLElement {
           <div class="container site-header__bar">
             <a class="brand" href="index.html" aria-label="Gdynia Football League – strona główna">
               <img src="${LOGO}" alt="" width="52" height="52">
-              <span class="brand__name">GFL</span>
             </a>
             <nav aria-label="Główna nawigacja" class="nav-desktop">
               <ul>${desktop}</ul>

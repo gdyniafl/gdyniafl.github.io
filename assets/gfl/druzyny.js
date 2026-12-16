@@ -1,8 +1,9 @@
 /* =====================================================================
    GFL – strona DRUŻYNY: kafelki drużyn w zakładkach lig, profil w oknie
    (statystyki wybranego sezonu + historia ze wszystkich sezonów)
-   Nowe: przycisk „Obserwuj drużynę” (myteam.js) i link do profilu:
-         druzyny.html?liga=elite&druzyna=NAZWA – otwiera okno od razu.
+   - przycisk „Obserwuj drużynę” (myteam.js) i link do profilu:
+     druzyny.html?liga=elite&druzyna=NAZWA – otwiera okno od razu,
+   - strzelcy zespołu prowadzą do profili zawodników (zawodnik.html).
    ===================================================================== */
 import * as GFL from './core.js';
 import { $, $$, icon, initTabs, openDialog, transition } from './ui.js';
@@ -99,7 +100,7 @@ function seasonView(d) {
           <h3 class="card-title mt-3">Strzelcy zespołu</h3>`;
     h += d.scorers.length
         ? `<table class="data-table mt-1"><tbody>${d.scorers.map((s, i) =>
-            `<tr><td class="pos">${i + 1}</td><td class="l">${esc(s.name)}</td><td class="is-blue" style="text-align:right">${s.goals} ${icon('ball')}</td></tr>`).join('')}</tbody></table>`
+            `<tr><td class="pos">${i + 1}</td><td class="l"><a class="player-link" href="zawodnik.html?n=${encodeURIComponent(s.name)}">${esc(s.name)}</a></td><td class="is-blue" style="text-align:right">${s.goals} ${icon('ball')}</td></tr>`).join('')}</tbody></table>`
         : '<p class="muted mt-1">Brak zarejestrowanych strzelców.</p>';
     return h;
 }
@@ -229,7 +230,6 @@ $('#league-panels').innerHTML = leagues.map(lg => `
         <div class="grid" style="--min:170px" id="teams-${lg}"><p class="loading">Ładowanie drużyn</p></div>
     </div>`).join('');
 initTabs($('#league-tabs'), {
-    // zapamiętanie ligi w adresie – link można wysłać znajomym
     onChange: tab => setUrl({ liga: tab.id.replace('tab-', '') })
 });
 

@@ -3,7 +3,7 @@
    1) status sezonu + wideo w tle + zapowiedź audio
    2) odliczanie do startu (SEASON_START w config.js)
    3) aktualna kolejka + symulacja szans (gdy sezon trwa)
-   4) liderzy strzelców
+   4) liderzy strzelców (nazwiska prowadzą do profili zawodników)
    5) Hall of Fame z archiwum.js
    6) „Moja drużyna” (myteam.js)
    ===================================================================== */
@@ -12,6 +12,7 @@ import { $, $$, icon, initTabs, openDialog, countUp, reduceMotion } from './ui.j
 import { renderMyTeam } from './myteam.js';
 
 const { esc, plural, LEAGUE_NAMES: LN } = GFL;
+const playerLink = name => `<a class="player-link" href="zawodnik.html?n=${encodeURIComponent(name)}">${esc(name)}</a>`;
 
 /* ---------- TEKSTY PRZERWY MIĘDZYSEZONOWEJ (jedyne miejsce do zmiany) ---------- */
 const OFFSEASON = {
@@ -88,7 +89,6 @@ async function loadMatches() {
     const pad = n => String(n).padStart(2, '0');
     const todayStr = `${pad(today.getDate())}.${pad(today.getMonth() + 1)}.${today.getFullYear()}`;
     try {
-        // wszystkie ligi pobierane równolegle
         const all = await Promise.all(GFL.LEAGUES.map(async lg => ({ lg, rows: await GFL.load(season, lg, 'mecze') })));
         const cards = all.flatMap(({ lg, rows }) => {
             const name = LN[lg];
@@ -166,14 +166,14 @@ async function loadScorers() {
                 ${top.map((p, i) => `
                     <div class="scorer${i === 0 ? ' is-leader' : ''}">
                         <div>
-                            <div class="scorer__name">${i === 0 ? icon('crown', 'Lider') : ''}${esc(p.name)}</div>
+                            <div class="scorer__name">${i === 0 ? icon('crown', 'Lider') : ''}${playerLink(p.name)}</div>
                             <div class="scorer__team">${esc(p.team)}</div>
                         </div>
                         <div class="scorer__goals" aria-label="${p.goals} ${plural(p.goals, 'gol', 'gole', 'goli')}">${p.goals}</div>
                     </div>`).join('') || '<p class="empty">Czekamy na pierwsze bramki…</p>'}
                 </div>
             </article>`;
-        }).join('');
+        }).join('') + `<p class="text-center mt-2" style="grid-column:1/-1"><a class="btn btn--ghost btn--sm" href="zawodnik.html">Wszyscy zawodnicy ${icon('arrow')}</a></p>`;
     } catch (e) {
         console.error(e);
         box.innerHTML = '<p class="error">Błąd połączenia z rankingiem.</p>';
@@ -200,7 +200,7 @@ async function loadHallOfFame() {
             const kings = h.kings.map(k => `
                 <article class="card card--hover honour">
                     <span class="eyebrow">Król strzelców ${LN[k.league]}</span>
-                    <span class="name">${esc(k.name)}</span>
+                    <span class="name">${playerLink(k.name)}</span>
                     <span class="team">${esc(k.team)}</span>
                     <span class="goals">${icon('ball')} ${k.goals} ${plural(k.goals, 'gol', 'gole', 'goli')}</span>
                 </article>`).join('');

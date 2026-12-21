@@ -103,29 +103,38 @@
 
 <section class="section section--alt" aria-labelledby="partners-title">
   <div class="container text-center">
-    <div class="section-head"><h2 id="partners-title">Partnerzy i sponsorzy</h2></div>
+    <div class="section-head"><h2 id="partners-title">Partnerzy i sponsorzy</h2><p>Dziękujemy za nagrody dla najlepszych strzelców Sezonu II!</p></div>
 
-    <!-- MAJESTIC SPORT – partner z kodem zniżkowym -->
-    <article class="card partner-offer">
-      <span class="eyebrow">Partner ligi</span>
-      <h3 class="partner-offer__name">Majestic Sport</h3>
-      <p class="muted">Partner nagród GFL – personalizowane bidony dla królów strzelców to prezent od Majestic Sport. Z kodem <b>GFL15</b> masz <b>−15%</b> na zakupy w sklepie Majestic Sport.</p>
-      <div class="partner-offer__code">
-        <code id="majestic-code">GFL15</code>
-        <button type="button" class="btn btn--sm btn--blue" data-copy="majestic-code">Kopiuj kod</button>
-      </div>
-      <a class="btn btn--primary" href="https://www.majesticsport.pl/" target="_blank" rel="noopener sponsored">Przejdź do sklepu</a>
-    </article>
+    <div class="partner-grid">
+      <!-- MAJESTIC SPORT -->
+      <article class="card partner-offer">
+        <span class="eyebrow">Partner nagród</span>
+        <h3 class="partner-offer__name">Majestic Sport</h3>
+        <p class="muted">Personalizowane bidony dla królów strzelców to prezent od Majestic Sport. Z kodem <b>GFL15</b> masz <b>−15%</b> na zakupy w ich sklepie.</p>
+        <div class="partner-offer__code">
+          <code id="majestic-code">GFL15</code>
+          <button type="button" class="btn btn--sm btn--blue" data-copy="majestic-code">Kopiuj kod</button>
+        </div>
+        <a class="btn btn--primary" href="https://www.majesticsport.pl/" target="_blank" rel="noopener sponsored">Przejdź do sklepu</a>
+      </article>
 
-    <div class="partners mt-3">
-      <a class="partner" href="https://pl.holy.com/" target="_blank" rel="noopener noreferrer">HOLY</a>
+      <!-- HOLY -->
+      <article class="card partner-offer">
+        <span class="eyebrow">Partner nagród</span>
+        <h3 class="partner-offer__name">HOLY</h3>
+        <p class="muted">Najlepsi strzelcy dostali nagrody od HOLY: zestawy z shakerem i próbkami smaków dla dwóch najlepszych oraz saszetki dla trzeciego miejsca.</p>
+        <a class="btn btn--primary" href="https://pl.holy.com/" target="_blank" rel="noopener sponsored">Poznaj HOLY</a>
+      </article>
     </div>
+
     <p class="muted mt-3">Chciałbyś wspomóc ligę? <a href="mailto:gdyniafootballleague@gmail.com">Napisz do nas</a></p>
   </div>
 </section>
 <style>
-  .partner-offer { max-width: 560px; margin-inline: auto; display: grid; gap: 12px; justify-items: center;
+  .partner-grid { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); max-width: 900px; margin-inline: auto; }
+  .partner-offer { display: grid; gap: 12px; justify-items: center; align-content: start;
     border-color: color-mix(in oklab, var(--blue) 45%, transparent); }
+  .partner-offer .btn--primary { align-self: end; margin-top: auto; }
   .partner-offer__name { font-size: 2.2rem; }
   .partner-offer__code { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
   .partner-offer__code code { padding: 8px 18px; border: 2px dashed var(--yellow); border-radius: 12px;

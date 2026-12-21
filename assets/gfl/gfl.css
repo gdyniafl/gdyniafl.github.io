@@ -711,10 +711,7 @@
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
-/* =====================================================================
-   TELEFONY – tabele mieszczą się na ekranie bez przewijania w bok
-   Wklej NA SAM KONIEC pliku assets/gfl/gfl.css (pod ostatnią klamrą).
-   ===================================================================== */
+/* ================= TELEFONY – tabele mieszczą się na ekranie bez przewijania w bok =============== */
 @media (width < 640px) {
     .data-table { font-size: .82rem; }
     .data-table th { padding: 10px 3px; font-size: .6rem; letter-spacing: .04em; }
@@ -744,5 +741,15 @@
 @media (width < 360px) {
     .data-table .crest { display: none; }
     .data-table th, .data-table td { padding-inline: 2px; }
+}
+   /* ===== HISTORIA: skróty „Mistrzowie / Królowie / Rekordy / Tabela” ===== */
+.history-nav .chip { flex: none; white-space: nowrap; }
+@media (width < 640px) {
+    .history-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; padding: 8px; border-radius: 20px; overflow: visible;
+                   position: static; }   /* na telefonie nie przykleja się – nie zasłania treści */
+    .history-nav .chip { justify-content: center; min-width: 0; padding: 0 8px; font-size: 1.05rem; }
+}
+@media (width < 360px) {
+    .history-nav .chip { font-size: .95rem; padding: 0 4px; letter-spacing: .02em; }
 }
 }

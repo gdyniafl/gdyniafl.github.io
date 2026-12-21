@@ -752,4 +752,43 @@
 @media (width < 360px) {
     .history-nav .chip { font-size: .95rem; padding: 0 4px; letter-spacing: .02em; }
 }
+   <section class="section section--alt" aria-labelledby="partners-title">
+  <div class="container text-center">
+    <div class="section-head"><h2 id="partners-title">Partnerzy i sponsorzy</h2></div>
+    <div class="partner-grid">
+      <article class="card partner-offer">
+        <span class="eyebrow">Partner nagród</span>
+        <h3 class="partner-offer__name">Majestic Sport</h3>
+        <p class="partner-offer__deal">−15% z kodem
+          <button type="button" class="partner-offer__code" data-copy="GFL15" aria-label="Skopiuj kod GFL15">GFL15</button>
+        </p>
+        <a class="btn btn--primary" href="https://www.majesticsport.pl/" target="_blank" rel="noopener sponsored">Przejdź do sklepu</a>
+      </article>
+      <article class="card partner-offer">
+        <span class="eyebrow">Partner nagród</span>
+        <h3 class="partner-offer__name">HOLY</h3>
+        <a class="btn btn--primary" href="https://pl.holy.com/" target="_blank" rel="noopener sponsored">Przejdź do sklepu</a>
+      </article>
+    </div>
+    <p class="muted mt-3">Chciałbyś wspomóc ligę? <a href="mailto:gdyniafootballleague@gmail.com">Napisz do nas</a></p>
+  </div>
+</section>
+<style>
+  .partner-grid { display:grid;gap:var(--gap,20px);grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));max-width:760px;margin-inline:auto; }
+  .partner-offer { display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px;text-align:center;border-color:color-mix(in oklab,var(--blue) 45%,transparent); }
+  .partner-offer__name { font-size:2.2rem;line-height:1; }
+  .partner-offer__deal { display:flex;flex-wrap:wrap;gap:8px 10px;justify-content:center;align-items:center;color:var(--text-2,#b4b8c1);font-weight:600;margin:0; }
+  .partner-offer__code { cursor:pointer;padding:6px 14px;min-height:40px;border:2px dashed var(--yellow);border-radius:10px;background:rgb(255 193 7 / .06);color:var(--yellow);font:700 1.15rem/1.2 var(--font-body,system-ui);letter-spacing:.08em; }
+  .partner-offer__code:hover { background:rgb(255 193 7 / .14); }
+  .partner-offer > .btn { margin-top:auto; }
+</style>
+<script>
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-copy]'); if (!b) return;
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent='Skopiowano ✓'; }
+    catch { return; }
+    setTimeout(() => { b.textContent=b.dataset.copy; }, 2000);
+  });
+</script>
+
 }

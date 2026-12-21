@@ -22,6 +22,7 @@ const playerLink = name => `<a class="player-link" href="zawodnik.html?n=${encod
 const OFFSEASON = {
     status: 'Trwają zapisy do Sezonu III • planowany start: 13 marca 2027',
     date: 'Planowany start rozgrywek: 13 marca 2027.'
+};
 const HERO_VIDEO = { mp4: 'assets/video/hero.mp4' };   // poster ustawiony w gfl.css (.hero)
 
 const LIVE = GFL.isLive();

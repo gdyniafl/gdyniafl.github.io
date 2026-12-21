@@ -712,3 +712,31 @@
         *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
 }
+/* =====================================================================
+   TELEFONY – tabele mieszczą się na ekranie bez przewijania w bok
+   Wklej NA SAM KONIEC pliku assets/gfl/gfl.css (pod ostatnią klamrą).
+   ===================================================================== */
+@media (width < 640px) {
+    .data-table { font-size: .82rem; }
+    .data-table th { padding: 10px 3px; font-size: .6rem; letter-spacing: .04em; }
+    .data-table td { padding: 9px 3px; }
+    .data-table .pos { width: 26px; font-size: 1.05rem; }
+    .data-table .pts { font-size: 1.15rem; }
+    /* nazwa drużyny przechodzi do drugiej linii zamiast rozpychać tabelę */
+    .data-table td.l, .data-table .team { white-space: normal; line-height: 1.2; }
+    .data-table .team-cell { gap: 6px; }
+    .data-table .crest { width: 20px; height: 20px; }
+    .data-table .withdrawn td { white-space: normal; }
+    .data-table--sticky th:nth-child(2), .data-table--sticky td:nth-child(2) { left: 26px; }
+}
+/* telefony: tabela ligi bez kolumn W / R / P (pełne dane na komputerze i w profilu drużyny) */
+@media (width < 430px) {
+    table:has(> #table-data) th:nth-child(4), table:has(> #table-data) th:nth-child(5), table:has(> #table-data) th:nth-child(6),
+    #table-data tr:not(.withdrawn) td:nth-child(4), #table-data tr:not(.withdrawn) td:nth-child(5),
+    #table-data tr:not(.withdrawn) td:nth-child(6) { display: none; }
+}
+/* najwęższe telefony (np. iPhone SE 1. gen.): bez herbów w tabeli */
+@media (width < 360px) {
+    .data-table .crest { display: none; }
+}
+

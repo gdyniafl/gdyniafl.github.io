@@ -15,7 +15,7 @@ export const GFL_CONFIG = {
     /* Data startu bieżącego sezonu (RRRR-MM-DD).
        Do tej daty strona pokazuje komunikat o przerwie, a jako "bieżący"
        wyświetla ostatni sezon z archiwum. Od tej daty – dane na żywo z arkuszy. */
-    SEASON_START: '2027-03-29',
+    SEASON_START: '2027-03-13',
     /* Lista sezonów – NAJNOWSZY NA GÓRZE.
        live: true  -> dane z bieżących zakładek arkuszy (sekcja LIVE niżej)
        file        -> pełne dane sezonu zamknięte w pliku assets/gfl/sezony/… (tworzy eksport-sezonu.html)

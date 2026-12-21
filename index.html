@@ -101,17 +101,46 @@
   </div>
 </section>
 
-<section class="section section--alt">
+<section class="section section--alt" aria-labelledby="partners-title">
   <div class="container text-center">
-    <div class="section-head"><h2>Partnerzy i sponsorzy</h2></div>
-    <div class="partners">
-      <!-- Logo: zamień tekst na <img src="assets/images/partners/holy.svg" alt="HOLY"> -->
+    <div class="section-head"><h2 id="partners-title">Partnerzy i sponsorzy</h2></div>
+
+    <!-- MAJESTIC SPORT – partner z kodem zniżkowym -->
+    <article class="card partner-offer">
+      <span class="eyebrow">Partner ligi</span>
+      <h3 class="partner-offer__name">Majestic Sport</h3>
+      <p class="muted">Partner nagród GFL – personalizowane bidony dla królów strzelców to prezent od Majestic Sport. Z kodem <b>GFL15</b> masz <b>−15%</b> na zakupy w sklepie Majestic Sport.</p>
+      <div class="partner-offer__code">
+        <code id="majestic-code">GFL15</code>
+        <button type="button" class="btn btn--sm btn--blue" data-copy="majestic-code">Kopiuj kod</button>
+      </div>
+      <a class="btn btn--primary" href="https://www.majesticsport.pl/" target="_blank" rel="noopener sponsored">Przejdź do sklepu</a>
+    </article>
+
+    <div class="partners mt-3">
       <a class="partner" href="https://pl.holy.com/" target="_blank" rel="noopener noreferrer">HOLY</a>
-      <a class="partner" href="https://www.majesticsport.pl/" target="_blank" rel="noopener noreferrer">MAJESTIC SPORT</a>
     </div>
     <p class="muted mt-3">Chciałbyś wspomóc ligę? <a href="mailto:gdyniafootballleague@gmail.com">Napisz do nas</a></p>
   </div>
 </section>
+<style>
+  .partner-offer { max-width: 560px; margin-inline: auto; display: grid; gap: 12px; justify-items: center;
+    border-color: color-mix(in oklab, var(--blue) 45%, transparent); }
+  .partner-offer__name { font-size: 2.2rem; }
+  .partner-offer__code { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+  .partner-offer__code code { padding: 8px 18px; border: 2px dashed var(--yellow); border-radius: 12px;
+    color: var(--yellow); font: 700 1.3rem/1.2 var(--font-body); letter-spacing: .08em; }
+</style>
+<script>
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-copy]');
+    if (!b) return;
+    const kod = document.getElementById(b.dataset.copy).textContent.trim();
+    try { await navigator.clipboard.writeText(kod); b.textContent = 'Skopiowano ✓'; }
+    catch { b.textContent = 'Zaznacz i skopiuj'; }
+    setTimeout(() => { b.textContent = 'Kopiuj kod'; }, 2000);
+  });
+</script>
 
 <dialog class="dialog dialog--sm" id="prediction" aria-labelledby="pred-title" closedby="any">
   <div class="dialog__head">

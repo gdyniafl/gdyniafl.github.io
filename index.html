@@ -103,27 +103,22 @@
 
 <section class="section section--alt" aria-labelledby="partners-title">
   <div class="container text-center">
-    <div class="section-head"><h2 id="partners-title">Partnerzy i sponsorzy</h2><p>Dziękujemy za nagrody dla najlepszych strzelców Sezonu II!</p></div>
+    <div class="section-head"><h2 id="partners-title">Partnerzy i sponsorzy</h2></div>
 
     <div class="partner-grid">
-      <!-- MAJESTIC SPORT -->
       <article class="card partner-offer">
         <span class="eyebrow">Partner nagród</span>
         <h3 class="partner-offer__name">Majestic Sport</h3>
-        <p class="muted">Personalizowane bidony dla królów strzelców to prezent od Majestic Sport. Z kodem <b>GFL15</b> masz <b>−15%</b> na zakupy w ich sklepie.</p>
-        <div class="partner-offer__code">
-          <code id="majestic-code">GFL15</code>
-          <button type="button" class="btn btn--sm btn--blue" data-copy="majestic-code">Kopiuj kod</button>
-        </div>
+        <p class="partner-offer__deal">−15% z kodem
+          <button type="button" class="partner-offer__code" data-copy="GFL15" title="Kliknij, aby skopiować kod">GFL15</button>
+        </p>
         <a class="btn btn--primary" href="https://www.majesticsport.pl/" target="_blank" rel="noopener sponsored">Przejdź do sklepu</a>
       </article>
 
-      <!-- HOLY -->
       <article class="card partner-offer">
         <span class="eyebrow">Partner nagród</span>
         <h3 class="partner-offer__name">HOLY</h3>
-        <p class="muted">Najlepsi strzelcy dostali nagrody od HOLY: zestawy z shakerem i próbkami smaków dla dwóch najlepszych oraz saszetki dla trzeciego miejsca.</p>
-        <a class="btn btn--primary" href="https://pl.holy.com/" target="_blank" rel="noopener sponsored">Poznaj HOLY</a>
+        <a class="btn btn--primary" href="https://pl.holy.com/" target="_blank" rel="noopener sponsored">Przejdź do sklepu</a>
       </article>
     </div>
 
@@ -131,25 +126,27 @@
   </div>
 </section>
 <style>
-  .partner-grid { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); max-width: 900px; margin-inline: auto; }
-  .partner-offer { display: grid; gap: 12px; justify-items: center; align-content: start;
+  .partner-grid { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); max-width: 760px; margin-inline: auto; }
+  .partner-offer { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 14px; text-align: center;
     border-color: color-mix(in oklab, var(--blue) 45%, transparent); }
-  .partner-offer .btn--primary { align-self: end; margin-top: auto; }
-  .partner-offer__name { font-size: 2.2rem; }
-  .partner-offer__code { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
-  .partner-offer__code code { padding: 8px 18px; border: 2px dashed var(--yellow); border-radius: 12px;
-    color: var(--yellow); font: 700 1.3rem/1.2 var(--font-body); letter-spacing: .08em; }
+  .partner-offer__name { font-size: 2.2rem; line-height: 1; }
+  .partner-offer__deal { display: flex; flex-wrap: wrap; gap: 8px 10px; justify-content: center; align-items: center;
+    color: var(--text-2); font-weight: 600; margin: 0; }
+  .partner-offer__code { cursor: pointer; padding: 6px 14px; min-height: 40px; border: 2px dashed var(--yellow); border-radius: 10px;
+    background: rgb(255 193 7 / .06); color: var(--yellow); font: 700 1.15rem/1.2 var(--font-body); letter-spacing: .08em; }
+  .partner-offer > .btn { margin-top: auto; }
+  .partner-offer__code:hover { background: rgb(255 193 7 / .14); }
 </style>
 <script>
   document.addEventListener('click', async e => {
     const b = e.target.closest('[data-copy]');
     if (!b) return;
-    const kod = document.getElementById(b.dataset.copy).textContent.trim();
-    try { await navigator.clipboard.writeText(kod); b.textContent = 'Skopiowano ✓'; }
-    catch { b.textContent = 'Zaznacz i skopiuj'; }
-    setTimeout(() => { b.textContent = 'Kopiuj kod'; }, 2000);
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Skopiowano ✓'; }
+    catch { return; }   // brak dostępu do schowka – kod i tak jest widoczny
+    setTimeout(() => { b.textContent = b.dataset.copy; }, 2000);
   });
 </script>
+
 
 <dialog class="dialog dialog--sm" id="prediction" aria-labelledby="pred-title" closedby="any">
   <div class="dialog__head">
